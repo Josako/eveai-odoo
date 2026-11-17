@@ -16,10 +16,21 @@ write whose effective values did not change never fires the webhook.
 """
 
 import logging
+import re
+from urllib.parse import unquote
 
 from odoo import fields, models
 
 _logger = logging.getLogger(__name__)
+
+_WEBSITE_PLACEHOLDER = "{{ website }}"
+# Odoo’s link dialog prefixes http(s):// onto {{ website }}; also tolerate
+# URL-encoding and missing spaces so Evie composition substitutes correctly.
+_WEBSITE_HREF_ATTR = re.compile(
+    r"""href\s*=\s*(['"])(?:https?://)?(?:\{\{\s*website\s*\}\}|%7B%7B(?:%20|\s)*website(?:%20|\s)*%7D%7D)\1""",
+    re.IGNORECASE,
+)
+_WEBSITE_TOKEN = re.compile(r"\{\{\s*website\s*\}\}", re.IGNORECASE)
 
 #: Context flag set by Evie's outbound preference writes so this hook does
 #: not echo them back to Evie.
@@ -50,14 +61,16 @@ class ResUsers(models.Model):
         string='Evie Email Signature',
         copy=False,
         help="Optional signature for Email activities sent through Evie. "
-             "Use {{ website }} for your tracked personal website link. "
-             "This is separate from your native Odoo signature.",
+             "Use the editor Link tool with display text and {{ website }} "
+             "as the URL; saves normalise Odoo's http://{{ website }} rewrite. "
+             "Separate from the native Odoo signature.",
     )
     x_evie_email_signature_text = fields.Text(
         string='Evie Email Signature Plain Text',
         copy=False,
-        help="Optional plain-text signature for Email activities sent through "
-             "Evie. Use {{ website }} for your tracked personal website link.",
+        help="Optional plain-text Evie email signature. Use {{ website }} "
+             "for the tracked personal website link. Edited independently "
+             "of the HTML field in Odoo (Evie admin can pair them).",
     )
 
     @property
@@ -70,7 +83,29 @@ class ResUsers(models.Model):
     def SELF_WRITEABLE_FIELDS(self):
         return super().SELF_WRITEABLE_FIELDS + list(EVIE_CUSTOMISATION_FIELDS)
 
+    @staticmethod
+    def _normalize_evie_signature_html(value):
+        """Canonicalise website-link hrefs mangled by the HTML link dialog."""
+        if not value or not isinstance(value, str):
+            return value
+
+        def _rewrite_href(match):
+            quote = match.group(1)
+            return f"href={quote}{_WEBSITE_PLACEHOLDER}{quote}"
+
+        normalised = _WEBSITE_HREF_ATTR.sub(_rewrite_href, unquote(value))
+        return _WEBSITE_TOKEN.sub(_WEBSITE_PLACEHOLDER, normalised)
+
     def write(self, vals):
+        vals = dict(vals)
+        html_key = 'x_evie_email_signature_html'
+        text_key = 'x_evie_email_signature_text'
+        if html_key in vals and vals[html_key]:
+            vals[html_key] = self._normalize_evie_signature_html(vals[html_key])
+        if text_key in vals and vals[text_key] and isinstance(vals[text_key], str):
+            vals[text_key] = _WEBSITE_TOKEN.sub(
+                _WEBSITE_PLACEHOLDER, vals[text_key]
+            )
         watched = {key for key in EVIE_SYNCED_FIELDS if key in vals}
         notify = bool(watched) and not self.env.context.get(EVIE_SYNC_CONTEXT_KEY)
         old_values = {}
