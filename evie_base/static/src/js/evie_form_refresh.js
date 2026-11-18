@@ -29,9 +29,14 @@ patch(FormController.prototype, {
         });
     },
 
-    _onEvieRefresh(payload) {
+    async _onEvieRefresh(payload) {
         const record = this.model?.root;
-        if (!record?.resId || record.isDirty) {
+        if (!record?.resId) {
+            return;
+        }
+        // ``isDirty`` is an async method on the relational record — never
+        // treat the function itself as a boolean (that blocked every reload).
+        if (typeof record.isDirty === "function" ? await record.isDirty() : record.isDirty) {
             return;
         }
         if (
@@ -44,7 +49,7 @@ patch(FormController.prototype, {
             return;
         }
         if (typeof record.load === "function") {
-            void record.load();
+            await record.load();
         }
     },
 });

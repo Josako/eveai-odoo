@@ -32,6 +32,19 @@ _logger = logging.getLogger(__name__)
 #: echo Evie-originated activity changes back to Evie.
 EVIE_ACTIVITY_SYNC_CONTEXT_KEY = 'evie_skip_activity_event'
 
+#: Evie → Odoo fields that should refresh an open activity dialog when they land.
+_EVIE_REFRESH_WRITE_FIELDS = frozenset({
+    'x_evie_capsule_id',
+    'x_evie_activity_type',
+    'x_evie_last_synced',
+    'x_evie_proposed_content',
+    'x_evie_final_content',
+    'x_evie_proposed_subject',
+    'x_evie_final_subject',
+    'x_evie_action_status',
+    'x_evie_action_message',
+})
+
 
 class MailActivity(models.Model):
     _inherit = 'mail.activity'
@@ -148,6 +161,21 @@ class MailActivity(models.Model):
         help="Feedback message of the running/last Evie action on this "
              "activity; synced from Evie, read-only.",
     )
+
+    def write(self, vals):
+        res = super().write(vals)
+        # Evie write-back (capsule anchor, proposal, …): refresh any open
+        # activity dialog so Evie sections appear without reopen.
+        if (
+            self.env.context.get(EVIE_ACTIVITY_SYNC_CONTEXT_KEY)
+            and _EVIE_REFRESH_WRITE_FIELDS.intersection(vals)
+        ):
+            self.env['evie.refresh']._notify_changed(
+                self,
+                reason='activity_synced',
+                scopes=['record', 'actions', 'documents', 'urls'],
+            )
+        return res
 
     def evie_notify_action_completed(self):
         """Hook for the ``[AUTO] Evie: activity action completed`` rule.
