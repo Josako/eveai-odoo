@@ -1,6 +1,6 @@
 {
     'name': 'Evie Base',
-    'version': '19.0.1.54.10',
+    'version': '19.0.1.54.17',
     'category': 'Technical',
     'summary': 'Base layer for the Ask Eve AI (Evie) integration: conventions, settings and health surface',
     'description': """
@@ -56,18 +56,22 @@ Foundation module for all Evie (Ask Eve AI) Odoo modules.
   Odoo Evie kanban views and by the admin client's capsule kanban boards
 * The generic ``evie_actions`` field widget (odoo-capsule-actions): renders
   the data capsule actions discovered live from Evie for the record's
-  capsule type, with specialist selection and running-state feedback —
-  no hardcoded action definitions in Odoo. The running state follows the
-  discovery payload's per-action busy metadata (busy_statuses matched
-  against the bound status field), with a fallback for older payloads
-  (sync-activity-proposal-to-odoo). From 1.30.0 / 1.41.0 actions that
-  declare ``ui_group`` / ``ui_group_label`` / ``ui_group_order`` in YAML
-  render under labeled sections on every Evie-actions surface (CRM forms,
-  marketing mirrors, meeting window, …) — live discovery via
-  ``resModel``/``resId``, with type-catalog fallback before a capsule
-  exists; failed discovery is never cached. CRM forms use a wrapping
-  button row by default; the meeting window keeps stacked rows via
-  ``stacked=true``
+  capsule type as a compact Actions dropdown (matching the Evie admin
+  client), with specialist selection and running-state feedback — no
+  hardcoded action definitions in Odoo. Versions 19.0.1.54.11–54.15 wait
+  until the synced terminal action status lands on the record, then reload
+  the form once (no timed guess refreshes), with a waiting line under the
+  menu while the result is in flight. From 19.0.1.54.15 a shared
+  ``evie_refresh`` bus invalidates any open matching form/widget when
+  Evie has a real result (actions, documents, transcripts, …)
+  The running state follows the discovery payload's per-action busy
+  metadata (busy_statuses matched against the bound status field), with
+  a fallback for older payloads (sync-activity-proposal-to-odoo). From
+  1.30.0 / 1.41.0 actions that declare ``ui_group`` / ``ui_group_label`` /
+  ``ui_group_order`` in YAML render under labeled sections on every
+  Evie-actions surface (CRM forms, marketing mirrors, meeting window, …)
+  — live discovery via ``resModel``/``resId``, with type-catalog fallback
+  before a capsule exists; failed discovery is never cached
 * Reusable record-bound Evie components (1.19.0): ``EvieCapsuleActions``
   (the component behind ``evie_actions``; given ``resModel``/``resId`` it
   discovers the actions applicable to that record's capsule with their live
@@ -123,7 +127,7 @@ This module contains no business logic itself; vertical modules
     'author': 'Ask Eve AI',
     'website': 'https://askeveai.be',
     'license': 'LGPL-3',
-    'depends': ['base', 'base_setup'],
+    'depends': ['base', 'base_setup', 'bus', 'web'],
     'data': [
         'security/ir.model.access.csv',
         'data/evie_language_map_data.xml',
@@ -136,6 +140,9 @@ This module contains no business logic itself; vertical modules
         'web.assets_backend': [
             'evie_base/static/src/css/evie_kanban.css',
             'evie_base/static/src/scss/evie_brand.scss',
+            'evie_base/static/src/js/evie_refresh_service.js',
+            'evie_base/static/src/js/evie_action_progress_service.js',
+            'evie_base/static/src/js/evie_form_refresh.js',
             'evie_base/static/src/js/evie_link_field.js',
             'evie_base/static/src/xml/evie_link_field.xml',
             'evie_base/static/src/js/evie_capsule_actions.js',

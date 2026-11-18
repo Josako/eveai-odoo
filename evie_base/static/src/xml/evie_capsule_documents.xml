@@ -9,8 +9,13 @@
             </span>
             <span t-elif="!state.ok" class="text-muted fst-italic">Evie documents unavailable</span>
             <span t-elif="!state.linked" class="text-muted fst-italic">Not linked to Evie yet</span>
-            <span t-elif="!state.documents.length" class="text-muted fst-italic">No documents yet</span>
-            <ul t-else="" class="o_evie_documents__list list-unstyled mb-0">
+            <t t-else="">
+            <p t-if="actionWaitingText" class="o_evie_documents__waiting o_evie_actions__waiting" role="status">
+                <i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/>
+                <span t-esc="actionWaitingText"/>
+            </p>
+            <span t-if="!state.documents.length and !actionWaitingText" class="text-muted fst-italic">No documents yet</span>
+            <ul t-if="state.documents.length" class="o_evie_documents__list list-unstyled mb-0">
                 <li t-foreach="state.documents" t-as="document" t-key="document.relation_id"
                     class="o_evie_documents__row">
                     <div class="o_evie_documents__line">
@@ -85,6 +90,7 @@
                     <span>Link document</span>
                 </button>
             </div>
+            </t>
         </div>
     </t>
 
@@ -92,7 +98,7 @@
         <EvieCapsuleDocuments resModel="props.record.resModel"
                               resId="props.record.resId || false"
                               capsuleIdField="props.capsuleIdField"
-                              refreshKey="props.record.data[props.capsuleIdField || 'x_evie_capsule_id']"/>
+                              refreshKey="refreshKey"/>
     </t>
 
 </templates>

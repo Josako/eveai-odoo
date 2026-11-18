@@ -157,7 +157,6 @@
                             <EvieCapsuleActions capsuleType="'CRM_ACTIVITY'"
                                                 resModel="'mail.activity'"
                                                 resId="activityId"
-                                                stacked="true"
                                                 onSettled.bind="onActionSettled"/>
                         </section>
 

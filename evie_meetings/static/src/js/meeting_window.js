@@ -16,7 +16,16 @@
  * pause in typing, on blur, when leaving the window, or on "Save".
  */
 
-import { Component, markup, onWillStart, onWillUnmount, useEffect, useRef, useState } from "@odoo/owl";
+import {
+    Component,
+    markup,
+    onWillStart,
+    onWillUnmount,
+    useEffect,
+    useExternalListener,
+    useRef,
+    useState,
+} from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import {
     deserializeDate,
@@ -36,6 +45,8 @@ const { DateTime } = luxon;
 const MODEL = "mail.activity";
 const ACTION_TAG = "evie_meetings.meeting_window";
 const POLL_INTERVAL_MS = 5000;
+/** Stop waiting for a transcript that never arrives; do not reload on timeout. */
+const AWAITING_TRANSCRIPT_MAX_MS = 10 * 60 * 1000;
 const NOTES_AUTOSAVE_MS = 10000;
 const DRAFT_KEY_PREFIX = "evie_meetings.notes_draft.";
 const PLAN_POLL_INTERVAL_MS = 3000;
@@ -149,10 +160,13 @@ export class MeetingWindow extends Component {
         this.action = useService("action");
         this.notification = useService("notification");
         this.recorder = useService("evie_meeting_recorder");
+        this.evieRefresh = useService("evie_refresh");
         this.recorderState = useState(this.recorder.state);
 
         this.activityId = parseInt(this.props.resId, 10) || false;
         this.draftKey = `${DRAFT_KEY_PREFIX}${this.activityId}`;
+        /** @type {Map<number, number>} document_id -> Date.now() when we started waiting */
+        this.awaitingTranscript = new Map();
         this.state = useState({
             loading: true,
             error: "",
@@ -221,10 +235,25 @@ export class MeetingWindow extends Component {
         this.speechToken = 0;
 
         onWillStart(() => this.load());
+        this._evieRefreshUnsubscribe = this.evieRefresh.subscribe((payload) => {
+            if (
+                !this.evieRefresh.matches(payload, {
+                    resModel: MODEL,
+                    resId: this.activityId,
+                    scopes: ["transcript", "documents", "record", "actions"],
+                })
+            ) {
+                return;
+            }
+            this.onEvieRefresh(payload);
+        });
         onWillUnmount(() => {
+            this._evieRefreshUnsubscribe?.();
+            this._evieRefreshUnsubscribe = null;
             browser.clearTimeout(this.pollTimer);
             browser.clearTimeout(this.notesTimer);
             browser.clearTimeout(this.planPollTimer);
+            this.awaitingTranscript.clear();
             this.stopSpeaking();
             this.clearSpeechCache();
             this.commitLiveNote();
@@ -235,7 +264,7 @@ export class MeetingWindow extends Component {
         useEffect(
             (uploadCount) => {
                 if (uploadCount && this.recorderState.lastUploadActivityId === this.activityId) {
-                    this.refreshRecordings({ selectNewest: true });
+                    void this.refreshRecordings({ selectNewest: true, awaitNewestTranscript: true });
                 }
             },
             () => [this.recorderState.uploadCount]
@@ -248,6 +277,16 @@ export class MeetingWindow extends Component {
             },
             () => [this.liveNotesActive]
         );
+        useExternalListener(window, "focus", () => {
+            if (this.hasPendingTranscripts()) {
+                void this.refreshRecordings();
+            }
+        });
+        useExternalListener(document, "visibilitychange", () => {
+            if (!document.hidden && this.hasPendingTranscripts()) {
+                void this.refreshRecordings();
+            }
+        });
     }
 
     // ------------------------------------------------------------------
@@ -294,7 +333,7 @@ export class MeetingWindow extends Component {
         }
     }
 
-    applyOverview(overview, { selectNewest = false } = {}) {
+    applyOverview(overview, { selectNewest = false, awaitNewestTranscript = false } = {}) {
         if (overview.participants && !this.state.participantsSaving) {
             this.applyParticipants(overview.participants);
         }
@@ -309,19 +348,100 @@ export class MeetingWindow extends Component {
         if (selectNewest || !ids.includes(this.state.selectedId)) {
             this.state.selectedId = ids[0] || false;
         }
+        let transcriptJustReady = false;
         for (const recording of recordings) {
             const before = previous.get(recording.document_id);
-            if (before && !before.has_transcript && recording.has_transcript) {
+            if (
+                before
+                && (
+                    (!before.has_transcript && recording.has_transcript)
+                    || (
+                        before.processing_finished_at
+                        && recording.processing_finished_at
+                        && before.processing_finished_at !== recording.processing_finished_at
+                    )
+                )
+            ) {
                 delete this.state.transcripts[recording.document_id];
+                transcriptJustReady = true;
             }
+            this.syncAwaitingTranscript(recording);
+        }
+        if (awaitNewestTranscript && recordings[0]) {
+            this.markAwaitingTranscript(recordings[0].document_id);
+        }
+        if (transcriptJustReady) {
+            this.state.documentsKey++;
         }
         this.ensureSelectedLoaded();
         this.schedulePoll();
     }
 
+    markAwaitingTranscript(documentId) {
+        const id = Number(documentId);
+        if (!Number.isFinite(id) || id <= 0) {
+            return;
+        }
+        const recording = this.state.recordings.find((r) => Number(r.document_id) === id);
+        if (recording?.has_transcript || recording?.processing_error) {
+            this.awaitingTranscript.delete(id);
+            return;
+        }
+        if (!this.awaitingTranscript.has(id)) {
+            this.awaitingTranscript.set(id, Date.now());
+        }
+    }
+
+    syncAwaitingTranscript(recording) {
+        const id = Number(recording?.document_id);
+        if (!Number.isFinite(id) || id <= 0) {
+            return;
+        }
+        if (recording.has_transcript || recording.processing_error) {
+            this.awaitingTranscript.delete(id);
+            return;
+        }
+        const startedAt = this.awaitingTranscript.get(id);
+        if (startedAt && Date.now() - startedAt > AWAITING_TRANSCRIPT_MAX_MS) {
+            this.awaitingTranscript.delete(id);
+        }
+    }
+
+    hasPendingTranscripts() {
+        for (const [id, startedAt] of [...this.awaitingTranscript.entries()]) {
+            if (Date.now() - startedAt > AWAITING_TRANSCRIPT_MAX_MS) {
+                this.awaitingTranscript.delete(id);
+            }
+        }
+        return (
+            this.state.recordings.some((r) => r.processing)
+            || this.awaitingTranscript.size > 0
+        );
+    }
+
+    /**
+     * Shared Evie refresh bus: a real result landed for this activity.
+     */
+    onEvieRefresh(payload) {
+        const docId = Number(payload?.document_id);
+        if (Number.isFinite(docId) && docId > 0) {
+            delete this.state.transcripts[docId];
+            this.markAwaitingTranscript(docId);
+        } else {
+            for (const recording of this.state.recordings) {
+                if (!recording.has_transcript) {
+                    delete this.state.transcripts[recording.document_id];
+                    this.markAwaitingTranscript(recording.document_id);
+                }
+            }
+        }
+        this.state.documentsKey++;
+        void this.refreshRecordings();
+    }
+
     onActionSettled() {
         this.state.documentsKey++;
-        this.refreshRecordings();
+        void this.refreshRecordings();
     }
 
     async refreshRecordings(options = {}) {
@@ -333,14 +453,17 @@ export class MeetingWindow extends Component {
             this.applyOverview(overview, options);
         } catch (error) {
             this.state.evieError = errorMessage(error);
+            // Keep watching while a transcript is still expected.
+            this.schedulePoll();
         }
     }
 
     schedulePoll() {
         browser.clearTimeout(this.pollTimer);
-        if (this.state.recordings.some((r) => r.processing)) {
-            this.pollTimer = browser.setTimeout(() => this.refreshRecordings(), POLL_INTERVAL_MS);
+        if (!this.hasPendingTranscripts()) {
+            return;
         }
+        this.pollTimer = browser.setTimeout(() => this.refreshRecordings(), POLL_INTERVAL_MS);
     }
 
     // ------------------------------------------------------------------
@@ -1126,6 +1249,10 @@ export class MeetingWindow extends Component {
     async transcribe(recording) {
         const documentId = recording.document_id;
         this.state.transcribing[documentId] = true;
+        // Optimistic busy so the UI waits for the real result, not a timed guess.
+        recording.processing = true;
+        this.markAwaitingTranscript(documentId);
+        this.schedulePoll();
         try {
             await this.orm.call(MODEL, "evie_meeting_transcribe", [[this.activityId], documentId]);
             delete this.state.transcripts[documentId];

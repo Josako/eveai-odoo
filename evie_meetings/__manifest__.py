@@ -1,6 +1,6 @@
 {
     'name': 'Evie Meetings',
-    'version': '19.0.1.6.1',
+    'version': '19.0.1.6.4',
     'category': 'Sales/CRM',
     'summary': 'Meeting window for Meeting and Call activities: details, recording and notes, stored in Evie',
     'description': """
@@ -35,7 +35,9 @@ opened from the activity in the lead's chatter (odoo-meeting-window).
   the reusable ``evie_base`` components (requires evie_base 19.0.1.19.0)
 * With Evie Notifications installed, the assignee gets a bell notification
   when a recording's transcript is ready or its transcription failed;
-  clicking it opens the meeting window
+  clicking it opens the meeting window. From 19.0.1.6.3 open views reload
+  via the shared ``evie_refresh`` bus when the transcript (or any other
+  Evie result) lands — no hard refresh
 * Meeting plan (19.0.1.1.0, add-odoo-meeting-library-sync): the window
   shows the meeting's objectives in every phase — added from a library
   template or from scratch when scheduling (the Evie copy action, polled

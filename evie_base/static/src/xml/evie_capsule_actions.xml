@@ -2,35 +2,61 @@
 <templates xml:space="preserve">
 
     <t t-name="evie_base.EvieCapsuleActions">
-        <div t-attf-class="o_evie_actions {{ isStacked ? 'o_evie_actions--stacked' : 'o_evie_actions--wrap' }}">
-            <!-- Evie unreachable: unobtrusive placeholder, the host keeps working -->
+        <!-- Compact Actions dropdown (same pattern as Evie admin CapsuleDetailActionsBar). -->
+        <div class="o_evie_actions o_evie_actions--menu">
             <span t-if="!state.ok" class="text-muted fst-italic">
                 Evie actions unavailable
             </span>
             <t t-else="">
-                <!-- Type-level catalog (and live discovery) always render
-                     YAML ui_group sections on every Evie-actions surface. -->
-                <t t-foreach="actionGroups" t-as="group" t-key="group.key">
-                    <section t-attf-class="o_evie_actions__group {{ group.label ? 'o_evie_actions__group--labeled' : '' }}">
-                        <h4 t-if="group.label" class="o_evie_actions__group-label"
-                            t-esc="group.label"/>
-                        <div class="o_evie_actions__group-body">
-                            <t t-foreach="group.actions" t-as="action" t-key="action.action_type">
-                                <t t-set="actionRunning" t-value="isActionRunning(action)"/>
-                                <button type="button"
-                                        t-att-class="buttonClass(action) + (actionRunning ? ' is-running' : '')"
-                                        t-att-disabled="isDisabled(action) || null"
-                                        t-att-title="action.available ? false : action.unavailable_reason"
-                                        t-on-click="() => this.onAction(action)">
-                                    <i t-attf-class="fa {{ actionRunning ? 'fa-circle-o-notch fa-spin' : actionIcon(action) }} o_evie_actions__row-icon" aria-hidden="true"/>
-                                    <span class="o_evie_actions__row-label" t-esc="action.text"/>
-                                    <span t-if="actionRunning" class="o_evie_actions__row-status">In progress</span>
-                                    <i t-else="" class="fa fa-chevron-right o_evie_actions__row-chevron" aria-hidden="true"/>
-                                </button>
-                            </t>
-                        </div>
-                    </section>
-                </t>
+                <div t-if="state.actions.length" class="o_evie_actions__menu" t-ref="menuRoot">
+                    <button type="button"
+                            class="o_evie_actions__toggle"
+                            t-att-class="{
+                                'is-open': state.menuOpen,
+                                'is-running': anyRunning,
+                            }"
+                            aria-haspopup="menu"
+                            t-att-aria-expanded="state.menuOpen ? 'true' : 'false'"
+                            t-att-title="anyRunning ? waitingText : false"
+                            t-on-click="toggleMenu">
+                        <i t-attf-class="fa {{ anyRunning ? 'fa-circle-o-notch fa-spin' : 'fa-bolt' }}"
+                           aria-hidden="true"/>
+                        <span t-esc="menuLabel"/>
+                        <span class="o_evie_actions__count" t-esc="state.actions.length"/>
+                        <i class="fa fa-chevron-down o_evie_actions__chevron" aria-hidden="true"/>
+                    </button>
+                    <div t-if="state.menuOpen"
+                         class="o_evie_actions__panel"
+                         role="menu"
+                         t-on-keydown="onPanelKeydown">
+                        <t t-foreach="actionGroups" t-as="group" t-key="group.key">
+                            <section class="o_evie_actions__group">
+                                <h4 t-if="group.label"
+                                    class="o_evie_actions__group-label"
+                                    t-esc="group.label"/>
+                                <t t-foreach="group.actions" t-as="action" t-key="action.action_type">
+                                    <t t-set="actionRunning" t-value="isActionRunning(action)"/>
+                                    <button type="button"
+                                            role="menuitem"
+                                            class="o_evie_actions__item"
+                                            t-att-class="{
+                                                'is-running': actionRunning,
+                                                'o_evie_actions__item--danger': isDangerAction(action),
+                                            }"
+                                            t-att-disabled="isDisabled(action) || null"
+                                            t-att-title="action.available ? false : action.unavailable_reason"
+                                            t-att-aria-busy="actionRunning ? 'true' : undefined"
+                                            t-on-click="() => this.onAction(action)">
+                                        <i t-attf-class="fa {{ actionRunning ? 'fa-circle-o-notch fa-spin' : actionIcon(action) }} o_evie_actions__item-icon"
+                                           aria-hidden="true"/>
+                                        <span class="o_evie_actions__item-label" t-esc="action.text"/>
+                                    </button>
+                                </t>
+                            </section>
+                        </t>
+                    </div>
+                </div>
+                <!-- Waiting copy lives on Documents (where results appear), not under this menu. -->
                 <span t-if="state.loaded and state.actions.length === 0 and live and !state.capsuleId"
                       class="text-muted fst-italic">
                     Not linked to Evie yet

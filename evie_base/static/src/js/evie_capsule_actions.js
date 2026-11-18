@@ -17,27 +17,28 @@
  *   polled while an action runs and refreshed when the window regains
  *   focus. Usable in any component, with no bound status field.
  *
- * ``stacked`` (default false) renders a wrapping row of buttons — the
- * CRM form layout. Pass ``stacked`` true for full-width rows (icon,
- * label, chevron) as in the meeting window.
+ * Renders as a compact Actions dropdown (same pattern as the Evie admin
+ * capsule detail actions menu), sectioned by YAML ``ui_group``.
  *
- * Actions that declare ``ui_group`` / ``ui_group_label`` /
- * ``ui_group_order`` in their YAML are rendered under labeled sections
- * (Proposal / Meeting / Follow-up, …). Ungrouped actions stay flat.
- *
- * ``onSettled`` is called after an action completed: immediately for
- * accepted non-popup actions, and (live mode) when a running action ends.
- * When Evie is unreachable the component degrades to an unobtrusive
- * placeholder.
+ * ``onSettled`` is called when an action is finished from the UI's point
+ * of view: immediately for accepted actions that are not left running,
+ * and (live mode) when a previously running action ends. Hosts should
+ * reload the surrounding record/view there so new content appears without
+ * a manual page refresh. While a background action is in flight,
+ * ``evie_action_progress`` holds the label so Documents (and similar)
+ * can show a placeholder where the result will land — not under this
+ * menu. When Evie is unreachable the component degrades to an
+ * unobtrusive placeholder.
  */
 
-import { Component, onMounted, onWillStart, onWillUnmount, onWillUpdateProps, reactive, useExternalListener, useState } from "@odoo/owl";
+import { Component, onMounted, onWillStart, onWillUnmount, onWillUpdateProps, reactive, useExternalListener, useRef, useState } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
+import { sprintf } from "@web/core/utils/strings";
 import { EvieEmailDeliveryDialog } from "@evie_base/js/evie_email_delivery_dialog";
 
-const POLL_INTERVAL_MS = 5000;
+const POLL_INTERVAL_MS = 3000;
 const PREVIEW_EMAIL_ACTION = "PREVIEW_ACTIVITY_EMAIL_ACTION";
 const SEND_EMAIL_ACTION = "SEND_ACTIVITY_EMAIL_ACTION";
 
@@ -98,8 +99,7 @@ export class EvieCapsuleActions extends Component {
         resId: { type: [Number, Boolean], optional: true },
         capsuleIdField: { type: String, optional: true },
         onSettled: { type: Function, optional: true },
-        // Default false: wrapping button row (CRM forms). Meeting window
-        // passes stacked=true for full-width rows.
+        /** @deprecated Kept for call-site compatibility; layout is always the Actions menu. */
         stacked: { type: Boolean, optional: true },
     };
     static defaultProps = {
@@ -110,12 +110,18 @@ export class EvieCapsuleActions extends Component {
         this.orm = useService("orm");
         this.notification = useService("notification");
         this.dialogService = useService("dialog");
+        this.actionProgress = useService("evie_action_progress");
+        this.menuRoot = useRef("menuRoot");
         this.state = useState({
             ok: true,
             loaded: false,
             actions: [],
             capsuleId: false,
             pending: {}, // action_type -> true while its request is in flight
+            menuOpen: false,
+            /** Optimistic in-flight label until Evie reports running / settles. */
+            inFlightLabel: "",
+            inFlightType: "",
         });
         this.started = useState(startedActionByCapsule);
         this.loading = false;
@@ -135,12 +141,120 @@ export class EvieCapsuleActions extends Component {
                 }
             }, POLL_INTERVAL_MS);
         });
-        onWillUnmount(() => clearInterval(this.pollTimer));
+        this.evieRefresh = useService("evie_refresh");
+        this._evieRefreshUnsubscribe = this.evieRefresh.subscribe((payload) => {
+            if (
+                !this.live
+                || !this.evieRefresh.matches(payload, {
+                    resModel: this.props.resModel,
+                    resId: this.props.resId,
+                    scopes: ["actions", "record", "documents"],
+                })
+            ) {
+                return;
+            }
+            this.state.inFlightLabel = "";
+            this.state.inFlightType = "";
+            void this.load(this.props);
+        });
+        onWillUnmount(() => {
+            clearInterval(this.pollTimer);
+            this._evieRefreshUnsubscribe?.();
+        });
         useExternalListener(window, "focus", () => {
             if (this.live) {
                 this.load(this.props);
             }
         });
+        useExternalListener(window, "pointerdown", (event) => {
+            if (!this.state.menuOpen) {
+                return;
+            }
+            const root = this.menuRoot.el;
+            if (root && !root.contains(event.target)) {
+                this.state.menuOpen = false;
+            }
+        });
+    }
+
+    get menuLabel() {
+        return _t("Actions");
+    }
+
+    get anyRunning() {
+        if (this.state.inFlightType || Object.values(this.state.pending).some(Boolean)) {
+            return true;
+        }
+        if (this.live) {
+            void this.actionProgress.state.entries;
+            if (this.actionProgress.get(this.props.resModel, this.props.resId)) {
+                return true;
+            }
+        }
+        return this.state.actions.some((action) => this.isActionRunning(action));
+    }
+
+    /** Label for the in-flight action (button title); placeholder lives on Documents. */
+    get waitingText() {
+        if (this.state.inFlightLabel) {
+            return sprintf(
+                _t("%s is running — results appear below when ready."),
+                this.state.inFlightLabel,
+            );
+        }
+        const progress = this.live
+            ? this.actionProgress.get(this.props.resModel, this.props.resId)
+            : null;
+        if (progress?.label) {
+            return sprintf(
+                _t("%s is running — results appear below when ready."),
+                progress.label,
+            );
+        }
+        const running = this.state.actions.find((action) => this.isActionRunning(action));
+        if (!running) {
+            return "";
+        }
+        const label = String(running.text || "").trim() || _t("Action");
+        return sprintf(
+            _t("%s is running — results appear below when ready."),
+            label,
+        );
+    }
+
+    _markInFlight(action) {
+        const label = String(action?.text || "").trim() || _t("Action");
+        const actionType = String(action?.action_type || "").trim();
+        this.state.inFlightLabel = label;
+        this.state.inFlightType = actionType;
+        if (this.live) {
+            this.actionProgress.set(this.props.resModel, this.props.resId, {
+                label,
+                actionType,
+            });
+        }
+    }
+
+    _clearInFlight() {
+        this.state.inFlightLabel = "";
+        this.state.inFlightType = "";
+        if (this.live) {
+            this.actionProgress.clear(this.props.resModel, this.props.resId);
+        }
+    }
+
+    toggleMenu() {
+        this.state.menuOpen = !this.state.menuOpen;
+    }
+
+    closeMenu() {
+        this.state.menuOpen = false;
+    }
+
+    onPanelKeydown(ev) {
+        if (ev.key === "Escape") {
+            this.closeMenu();
+        }
     }
 
     get live() {
@@ -258,7 +372,13 @@ export class EvieCapsuleActions extends Component {
             this.loading = false;
         }
         if (wasBusy && !this.busy) {
+            // Keep the Documents placeholder until evie_refresh clears it.
+            this.state.inFlightLabel = "";
+            this.state.inFlightType = "";
             this.props.onSettled?.();
+        } else if (this.state.inFlightType && this.busy) {
+            // Server caught up — keep progress entry, drop local-only label dup.
+            this.state.inFlightLabel = this.state.inFlightLabel || this.waitingText;
         }
     }
 
@@ -300,6 +420,11 @@ export class EvieCapsuleActions extends Component {
         if (this.state.pending[action.action_type]) {
             return true;
         }
+        // Keep the spinner from the moment Evie accepts the action, even
+        // before discovery reports ``running``.
+        if (this.state.inFlightType && action.action_type === this.state.inFlightType) {
+            return true;
+        }
         if (this.live && typeof action?.blocked === "boolean") {
             return Boolean(action.running);
         }
@@ -308,16 +433,6 @@ export class EvieCapsuleActions extends Component {
 
     isDisabled(action) {
         return !action.available || this.isActionRunning(action) || this.isActionBusy(action);
-    }
-
-    get isStacked() {
-        return Boolean(this.props.stacked);
-    }
-
-    buttonClass(action) {
-        // Same meeting-window chrome everywhere; only the flex direction
-        // differs (column when stacked, wrapping row otherwise).
-        return "o_evie_actions__row";
     }
 
     actionIcon(action) {
@@ -330,6 +445,15 @@ export class EvieCapsuleActions extends Component {
         return action.action_kind === "START_SPECIALIST" ? "fa-play" : "fa-bolt";
     }
 
+    isDangerAction(action) {
+        const cls = String(action?.class || "").toLowerCase();
+        if (cls.includes("danger")) {
+            return true;
+        }
+        const hay = `${String(action?.action_type || "").toLowerCase()} ${String(action?.text || "").toLowerCase()}`;
+        return /\bdiscard\b/.test(hay) || hay.includes("discard");
+    }
+
     isInteractive(action) {
         // Interactive actions (interactive-activity-proposal-entry-points)
         // open an Evie popup instead of enqueueing a background run.
@@ -340,6 +464,7 @@ export class EvieCapsuleActions extends Component {
         if (this.isDisabled(action)) {
             return;
         }
+        this.closeMenu();
         if ([PREVIEW_EMAIL_ACTION, SEND_EMAIL_ACTION].includes(action.action_type)) {
             this.dialogService.add(EvieEmailDeliveryDialog, {
                 onPreview: (args) => this._executeEmailAction(PREVIEW_EMAIL_ACTION, args),
@@ -397,14 +522,25 @@ export class EvieCapsuleActions extends Component {
             if (this.capsuleKey) {
                 this.started[this.capsuleKey] = action.action_type;
             }
+            // Mark in-flight immediately so the Documents placeholder shows
+            // before Evie discovery reports ``running``.
+            this._markInFlight(action);
             this.notification.add(
                 data?.message || _t("The action was accepted by Evie."),
                 { type: "success" });
             if (this.live) {
                 await this.load(this.props);
             }
-            this.props.onSettled?.();
+            // Background jobs stay busy — refresh the host when polling
+            // clears that state. Instant / sync actions settle now.
+            if (!this.busy) {
+                this.props.onSettled?.();
+                // Instant actions: drop local label; host refresh / bus clears progress.
+                this.state.inFlightLabel = "";
+                this.state.inFlightType = "";
+            }
         } catch (error) {
+            this._clearInFlight();
             this.notification.add(
                 error.data?.message || _t("Could not execute the Evie action."),
                 { type: "danger" });

@@ -5,6 +5,7 @@ from . import evie_capsule_urls
 from . import evie_health
 from . import evie_language_map
 from . import evie_personal_link
+from . import evie_refresh
 from . import evie_webhook
 from . import res_config_settings
 from . import res_users

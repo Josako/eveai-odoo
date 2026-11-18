@@ -293,9 +293,21 @@ class MailActivity(models.Model):
 
     def evie_meeting_transcription_finished(self, document_id, document_name, error=False, finished_at=False):
         """Called by Evie when a recording of this activity finished
-        transcribing (or failed): the assignee hears about it in the Evie
-        bell when the notification center is installed."""
+        transcribing (or failed).
+
+        Broadcasts the shared ``evie_refresh`` invalidation so any open
+        meeting window / form reloads. When the notification center is
+        installed, the assignee also gets a bell toast.
+        """
         activity = self._evie_meeting_activity('write')
+        doc_id = int(document_id)
+        self.env['evie.refresh']._notify_changed(
+            activity,
+            reason='transcript_ready' if not error else 'transcript_failed',
+            scopes=['transcript', 'documents', 'record'],
+            document_id=doc_id,
+            error=error or False,
+        )
         if 'evie.notification' not in self.env or not activity.user_id:
             return False
         name = document_name or _("Recording")
@@ -308,7 +320,7 @@ class MailActivity(models.Model):
             body = _("%(text)s on %(record)s", text=body, record=activity.res_name)
         self.env['evie.notification']._notify(
             activity.user_id, title, body=body, record=activity, kind='evie', tone=tone,
-            dedupe_key=f"meeting-transcription:{int(document_id)}:{finished_at}" if finished_at else None,
+            dedupe_key=f"meeting-transcription:{doc_id}:{finished_at}" if finished_at else None,
             author=self.env['res.users'],
         )
         return True
