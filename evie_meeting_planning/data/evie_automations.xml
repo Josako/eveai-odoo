@@ -145,6 +145,7 @@
             (4, ref('field_meeting_objective__guiding_questions')),
             (4, ref('field_meeting_objective__dimensions')),
             (4, ref('field_meeting_objective__priority')),
+            (4, ref('field_meeting_objective__position')),
             (4, ref('field_meeting_objective__rep_note')),
             (4, ref('field_meeting_objective__context_note')),
             (4, ref('field_meeting_objective__active')),

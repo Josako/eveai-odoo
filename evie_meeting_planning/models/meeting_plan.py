@@ -15,6 +15,7 @@ from odoo.exceptions import ValidationError
 # Selection labels must be plain strings (Odoo translates them itself).
 PLAN_SOURCE_SELECTION = [
     ('USER', 'Planned by the rep'),
+    ('SUGGESTED', 'Suggested by Evie'),
     ('SUGGESTED_ACCEPTED', 'System proposal accepted'),
     ('INFERRED_POST_HOC', 'Inferred afterwards'),
 ]

@@ -124,6 +124,21 @@ class TestMembershipGuards(TransactionCase):
         record.write({'intent': 'Updated'})
         self.assertEqual(record.intent, 'Updated')
 
+    def test_position_write_does_not_touch_membership(self):
+        plan = self._plan()
+        record = self.PlanObjective.create({
+            'name': 'First', 'objective_type': 'INFORMATION',
+            'intent': 'Learn', 'success_criterion': 'Answered',
+            'plan_id': plan.id,
+        })
+        record.write({'position': 20})
+        self.assertEqual(record.position, 20)
+        self.assertEqual(record.plan_id, plan)
+
+    def test_suggested_plan_source_is_supported(self):
+        plan = self._plan(source='SUGGESTED')
+        self.assertEqual(plan.source, 'SUGGESTED')
+
 
 class TestOneActivePlanPerActivity(TransactionCase):
 

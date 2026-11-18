@@ -78,7 +78,10 @@ class MailActivity(models.Model):
             'assignee': self.user_id.name or '',
             'note': _html(self.note),
             'feedback': self.feedback or '',
-            'preparation': _html(self.x_evie_final_content or self.x_evie_proposed_content),
+            'preparation': _html(
+                self.x_evie_preparation_content
+                or self.x_evie_final_content or self.x_evie_proposed_content),
+            'preparation_is_derived': bool(self.x_evie_preparation_content),
             'res_model': self.res_model,
             'res_id': self.res_id,
             'res_name': self.res_name or '',
@@ -356,6 +359,7 @@ class MailActivity(models.Model):
             'name': objective.name or '',
             'objective_type': objective.objective_type or '',
             'priority': objective.priority or '',
+            'position': objective.position,
             'intent': objective.intent or '',
             'success_criterion': objective.success_criterion or '',
             'guiding_questions': objective.guiding_questions or '',
@@ -372,6 +376,8 @@ class MailActivity(models.Model):
         plan = self._evie_meeting_plan_mirror()
         templates = self.env['meeting.template'].sudo().search(
             [('capsule_id', '!=', False)], order='name')
+        standalone = self.env['objective.template'].sudo().search([
+            ('capsule_id', '!=', False), ('template_id', '=', False)], order='name')
         return {
             # NB: an explicit False — an empty recordset would serialise
             # to [], which is truthy in the client.
@@ -384,7 +390,10 @@ class MailActivity(models.Model):
                 'sync_state': plan.sync_state,
                 'objectives': [
                     self._evie_meeting_objective_payload(objective)
-                    for objective in plan.objective_ids
+                    for objective in sorted(
+                        plan.objective_ids,
+                        key=lambda item: (item.position is None, item.position or 0, item.id)
+                    )
                 ],
             } if plan else False,
             'templates': [{
@@ -392,6 +401,11 @@ class MailActivity(models.Model):
                 'name': template.name,
                 'description': template.description or '',
             } for template in templates],
+            'standalone_objectives': [{
+                'id': objective.id,
+                'name': objective.name,
+                'description': objective.intent or '',
+            } for objective in standalone],
         }
 
     def evie_meeting_plan_data(self):
@@ -399,26 +413,42 @@ class MailActivity(models.Model):
         activity = self._evie_meeting_activity()
         return activity._evie_meeting_plan_payload()
 
-    def evie_meeting_compose_plan(self, template_mirror_id=False):
-        """Instantiate a plan for this meeting via the Evie compose
-        endpoint (the copy action): from a library template, or empty
-        when no template is given. The resulting plan and objective
-        mirrors arrive via the ordinary outbound sync — the client polls
-        ``evie_meeting_plan_data`` until they land."""
+    def evie_meeting_compose_plan(self, template_mirror_ids=False,
+                                  objective_mirror_ids=False):
+        """Compose additively from multiple library sources via Evie.
+
+        Scalar ids remain accepted for older callers. New callers pass lists
+        of mirror ids for both templates and standalone objectives.
+        """
         import uuid
         activity = self._evie_meeting_activity('write')
-        if activity._evie_meeting_plan_mirror():
-            raise UserError(_('This meeting already has a plan.'))
+        plan = activity._evie_meeting_plan_mirror()
+        if plan and plan.status == 'CONFIRMED':
+            raise UserError(_('This meeting already has a confirmed plan.'))
         payload = {
             'event_id': str(uuid.uuid4()),
             'activity_capsule_id': activity._evie_meeting_capsule_id(),
         }
-        if template_mirror_id:
-            template = self.env['meeting.template'].browse(int(template_mirror_id))
-            if not template.exists() or not template.capsule_id:
-                raise UserError(_(
-                    'That template is not linked to Evie (yet); try again in a moment.'))
-            payload['template_capsule_id'] = template.capsule_id
+
+        def ids(value):
+            if not value:
+                return []
+            return list(value) if isinstance(value, (list, tuple, set)) else [value]
+
+        templates = self.env['meeting.template'].browse(
+            [int(value) for value in ids(template_mirror_ids)])
+        if any(not template.exists() or not template.capsule_id
+               for template in templates):
+            raise UserError(_(
+                'A selected template is not linked to Evie (yet); try again in a moment.'))
+        objectives = self.env['objective.template'].browse(
+            [int(value) for value in ids(objective_mirror_ids)])
+        if any(not objective.exists() or not objective.capsule_id
+               for objective in objectives):
+            raise UserError(_(
+                'A selected objective is not linked to Evie (yet); try again in a moment.'))
+        payload['template_capsule_ids'] = templates.mapped('capsule_id')
+        payload['objective_capsule_ids'] = objectives.mapped('capsule_id')
         if activity.res_model == 'crm.lead' and activity.res_id:
             payload['odoo_lead_id'] = activity.res_id
         return activity._evie_meeting_call('/meeting-plan-compose', payload)

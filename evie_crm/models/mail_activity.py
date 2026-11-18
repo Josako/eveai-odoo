@@ -129,6 +129,17 @@ class MailActivity(models.Model):
              "changes sync back to Evie. This is the text to use.",
     )
 
+    # Derived internal Meeting/Call preparation (add-meeting-preparation-specialist).
+    # Evie-owned and outbound-only: never join the inbound upsert watchlist.
+    x_evie_preparation_content = fields.Html(
+        string='Evie Meeting Preparation',
+        copy=False,
+        readonly=True,
+        sanitize=True,
+        help="Internal preparation derived from the meeting's ordered objectives. "
+             "Read-only; edit the objectives and rerun preparation to refresh it.",
+    )
+
     # Action feedback (sync-activity-proposal-to-odoo): mirrors the lead's
     # x_evie_action_status/x_evie_action_message — the run lifecycle of the
     # activity's Evie actions (e.g. GENERATING while a proposal is being

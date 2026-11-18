@@ -1,6 +1,6 @@
 {
     'name': 'Evie CRM',
-    'version': '19.0.1.40.0',
+    'version': '19.0.1.41.0',
     'category': 'Sales/CRM',
     'summary': 'Evie (Ask Eve AI) CRM integration: phase mapping, anchor fields and automation',
     'description': """
@@ -84,6 +84,11 @@ Everything Evie adds to Odoo CRM:
   type ``CRM_ACTIVITY``) so Evie actions like *Generate Proposal* and
   *Approve Proposal* run straight from the activity (mapping
   CRM_ACTIVITY_ODOO_CRM 1.2.0)
+
+* Meeting preparation (19.0.1.41.0, add-meeting-preparation-specialist):
+  read-only ``x_evie_preparation_content`` on ``mail.activity``, derived from
+  the ordered meeting objectives and synced outbound only (mapping
+  CRM_ACTIVITY_ODOO_CRM 1.12.0). It never joins the inbound upsert watchlist.
 
 * Odoo email delivery key (19.0.1.40.0, add-activity-email-delivery):
   unique ``x_evie_delivery_key`` on ``mail.mail`` for adopt/reconcile after
