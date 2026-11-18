@@ -136,7 +136,7 @@
                                 <div t-if="activity.note" class="o_evie_meeting__html" t-out="html(activity.note)"/>
                                 <t t-if="activity.preparation">
                                     <div t-if="activity.preparation_is_derived" class="o_evie_meeting__label">
-                                        Derived from the meeting objectives. Edit the objectives and run Prepare meeting to refresh it.
+                                        Concise briefing derived from the meeting objectives. Open Documents below for the complete, versioned preparation. Run Prepare meeting after plan changes to refresh both.
                                     </div>
                                     <div t-else="" class="o_evie_meeting__label">Evie proposal</div>
                                     <div class="o_evie_meeting__html" t-out="html(activity.preparation)"/>

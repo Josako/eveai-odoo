@@ -136,8 +136,9 @@ class MailActivity(models.Model):
         copy=False,
         readonly=True,
         sanitize=True,
-        help="Internal preparation derived from the meeting's ordered objectives. "
-             "Read-only; edit the objectives and rerun preparation to refresh it.",
+        help="Concise internal briefing derived from the meeting's ordered objectives. "
+             "Open Documents for the complete, versioned preparation. Read-only; "
+             "run Prepare again after plan changes to refresh both artefacts.",
     )
 
     # Action feedback (sync-activity-proposal-to-odoo): mirrors the lead's
