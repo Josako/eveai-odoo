@@ -18,6 +18,14 @@
                         <span class="o_stat_text">Evie Meetings</span>
                     </div>
                 </button>
+                <button name="action_evie_calls" type="object"
+                        class="oe_stat_button" icon="fa-phone"
+                        invisible="not x_evie_call_count">
+                    <div class="o_stat_info">
+                        <field name="x_evie_call_count" class="o_stat_value"/>
+                        <span class="o_stat_text">Calls</span>
+                    </div>
+                </button>
             </xpath>
         </field>
     </record>
