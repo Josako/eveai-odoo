@@ -261,18 +261,27 @@ class CrmLead(models.Model):
         Called by the ``[AUTO] Evie: action completed`` automation rule on
         writes of ``x_evie_action_status``. The outbound sync is hash-diffed,
         so the rule only fires on actual transitions; RESEARCHING writes are
-        ignored (no chatter noise while running).
+        ignored (no chatter noise while running). Also broadcasts
+        ``evie_refresh`` so any open matching form reloads once.
         """
+        done = self.browse()
         for lead in self:
             status = lead.x_evie_action_status
             if status not in ('DONE', 'FAILED'):
                 continue
+            done |= lead
             message = lead.x_evie_action_message or ''
             if status == 'DONE':
                 body = _("Evie action finished: %s") % message
             else:
                 body = _("Evie action failed: %s") % message
             lead.message_post(body=body, subtype_xmlid='mail.mt_note')
+        if done:
+            self.env['evie.refresh']._notify_changed(
+                done,
+                reason='action_settled',
+                scopes=['record', 'actions', 'documents', 'urls'],
+            )
 
     def action_evie_view_report(self):
         """Open the latest research report in Evie (new browser tab)."""

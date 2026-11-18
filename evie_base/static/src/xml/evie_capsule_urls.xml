@@ -89,7 +89,7 @@
         <EvieCapsuleUrls resModel="props.record.resModel"
                          resId="props.record.resId || false"
                          capsuleIdField="props.capsuleIdField"
-                         refreshKey="props.record.data[props.capsuleIdField || 'x_evie_capsule_id']"/>
+                         refreshKey="refreshKey"/>
     </t>
 
 </templates>

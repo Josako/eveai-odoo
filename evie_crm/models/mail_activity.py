@@ -154,8 +154,16 @@ class MailActivity(models.Model):
 
         The chatter lives on the lead; activities have no chatter of their
         own. ``evie_notifications`` extends this to ring the Evie bell for
-        the assignee when a synced action finishes or fails.
+        the assignee when a synced action finishes or fails. Broadcasts
+        ``evie_refresh`` so open meeting windows / forms reload once.
         """
+        done = self.filtered(lambda a: a.x_evie_action_status in ('DONE', 'FAILED'))
+        if done:
+            self.env['evie.refresh']._notify_changed(
+                done,
+                reason='action_settled',
+                scopes=['record', 'actions', 'documents', 'urls', 'transcript'],
+            )
         return True
 
     def _selection_evie_outcome(self):

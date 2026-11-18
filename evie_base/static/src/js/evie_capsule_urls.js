@@ -14,7 +14,7 @@
  *     <widget name="evie_capsule_urls"/>
  */
 
-import { Component, onWillStart, onWillUpdateProps, useExternalListener, useState } from "@odoo/owl";
+import { Component, onWillStart, onWillUnmount, onWillUpdateProps, useExternalListener, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -102,6 +102,20 @@ export class EvieCapsuleUrls extends Component {
             }
         });
         useExternalListener(window, "focus", () => this.load(this.props));
+        this.evieRefresh = useService("evie_refresh");
+        this._evieRefreshUnsubscribe = this.evieRefresh.subscribe((payload) => {
+            if (
+                !this.evieRefresh.matches(payload, {
+                    resModel: this.props.resModel,
+                    resId: this.props.resId,
+                    scopes: ["urls", "record"],
+                })
+            ) {
+                return;
+            }
+            void this.load(this.props);
+        });
+        onWillUnmount(() => this._evieRefreshUnsubscribe?.());
     }
 
     get capsuleIdField() {
@@ -196,6 +210,13 @@ export class EvieCapsuleUrlsWidget extends Component {
         capsuleIdField: { type: String, optional: true },
         readonly: { type: Boolean, optional: true },
     };
+
+    /** Bump when the capsule or action status changes so lists refresh after Evie actions. */
+    get refreshKey() {
+        const data = this.props.record?.data || {};
+        const capsuleField = this.props.capsuleIdField || "x_evie_capsule_id";
+        return `${data[capsuleField] || ""}:${data.x_evie_action_status || ""}`;
+    }
 }
 
 export const evieCapsuleUrlsWidget = {

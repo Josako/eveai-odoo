@@ -26,6 +26,7 @@ import { useService } from "@web/core/utils/hooks";
 import { formatDateTime } from "@web/core/l10n/dates";
 import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
+import { sprintf } from "@web/core/utils/strings";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 
 const { DateTime } = luxon;
@@ -69,6 +70,7 @@ export class EvieCapsuleDocuments extends Component {
         this.action = useService("action");
         this.notification = useService("notification");
         this.dialog = useService("dialog");
+        this.actionProgress = useService("evie_action_progress");
         this.state = useState({
             loaded: false,
             ok: true,
@@ -94,7 +96,21 @@ export class EvieCapsuleDocuments extends Component {
             }
         });
         useExternalListener(window, "focus", () => this.load(this.props));
+        this.evieRefresh = useService("evie_refresh");
+        this._evieRefreshUnsubscribe = this.evieRefresh.subscribe((payload) => {
+            if (
+                !this.evieRefresh.matches(payload, {
+                    resModel: this.props.resModel,
+                    resId: this.props.resId,
+                    scopes: ["documents", "record"],
+                })
+            ) {
+                return;
+            }
+            void this.load(this.props);
+        });
         onWillUnmount(() => {
+            this._evieRefreshUnsubscribe?.();
             if (this._copiedTimer) {
                 browser.clearTimeout(this._copiedTimer);
             }
@@ -120,6 +136,25 @@ export class EvieCapsuleDocuments extends Component {
             this.state.loaded = true;
             this.loading = false;
         }
+    }
+
+    /** In-flight Evie action whose result will land in this list. */
+    get actionWaiting() {
+        // Touch reactive map so the placeholder appears/disappears live.
+        void this.actionProgress.state.entries;
+        return this.actionProgress.get(this.props.resModel, this.props.resId);
+    }
+
+    get actionWaitingText() {
+        const waiting = this.actionWaiting;
+        if (!waiting) {
+            return "";
+        }
+        const label = waiting.label || _t("Action");
+        return sprintf(
+            _t("%s is running — new documents appear here when ready."),
+            label,
+        );
     }
 
     fileIcon(document) {
@@ -342,6 +377,13 @@ export class EvieCapsuleDocumentsWidget extends Component {
         capsuleIdField: { type: String, optional: true },
         readonly: { type: Boolean, optional: true },
     };
+
+    /** Bump when the capsule or action status changes so lists refresh after Evie actions. */
+    get refreshKey() {
+        const data = this.props.record?.data || {};
+        const capsuleField = this.props.capsuleIdField || "x_evie_capsule_id";
+        return `${data[capsuleField] || ""}:${data.x_evie_action_status || ""}`;
+    }
 }
 
 export const evieCapsuleDocumentsWidget = {
