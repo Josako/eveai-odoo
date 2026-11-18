@@ -1,6 +1,6 @@
 {
     'name': 'Evie Meetings',
-    'version': '19.0.1.6.0',
+    'version': '19.0.1.6.1',
     'category': 'Sales/CRM',
     'summary': 'Meeting window for Meeting and Call activities: details, recording and notes, stored in Evie',
     'description': """
