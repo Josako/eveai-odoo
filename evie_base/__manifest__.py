@@ -1,6 +1,6 @@
 {
     'name': 'Evie Base',
-    'version': '19.0.1.54.3',
+    'version': '19.0.1.54.10',
     'category': 'Technical',
     'summary': 'Base layer for the Ask Eve AI (Evie) integration: conventions, settings and health surface',
     'description': """
@@ -24,7 +24,12 @@ Foundation module for all Evie (Ask Eve AI) Odoo modules.
   Versions 19.0.1.54.1 and 19.0.1.54.2 keep both fields editable and give
   their HTML/plain-text editors bounded, visible click targets. Version
   19.0.1.54.3 places labels above full-width editors so Odoo 19's Preferences
-  grid cannot collapse their input areas in the modal
+  grid cannot collapse their input areas in the modal.   Version 19.0.1.54.4
+  normalises Odoo-mangled ``http://{{ website }}`` hrefs on save.
+  Versions 19.0.1.54.5–54.9 covered Insert-link experiments and
+  HTML↔text pairing; 19.0.1.54.10 drops Odoo-side text pairing
+  (fields stay independent; Evie admin still pairs) and keeps
+  ``http://{{ website }}`` href normalisation on save
 * Evie settings (webhook URL + TenantProject API key) under Settings
 * Health/diagnostic surface (``evie.health``) so the Evie platform can verify
   installed module versions and required fields remotely; also reports the

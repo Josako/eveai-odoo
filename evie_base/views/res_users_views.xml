@@ -30,9 +30,14 @@
                                placeholder="Kind regards,&#10;Your name&#10;{{ website }}"/>
                         <p class="text-muted" colspan="2">
                             Used only for Email activities sent through Evie.
-                            The {{ website }} placeholder becomes your tracked
-                            personal website link. Your native Odoo signature
-                            is not used or changed.
+                            For a tracked personal URL, use the editor Link
+                            tool with display text and
+                            <code>{{ website }}</code> as the URL — saves
+                            normalise Odoo's
+                            <code>http://{{ website }}</code> rewrite. Edit
+                            HTML and plain text independently here; Evie admin
+                            can pair them. Your native Odoo signature is not
+                            used or changed.
                         </p>
                     </group>
                     <group string="Synchronisation">

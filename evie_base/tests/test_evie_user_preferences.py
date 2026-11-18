@@ -84,6 +84,22 @@ class TestEvieUserPreferences(TransactionCase):
         self.assertEqual(post.call_args[0][1]['customisation_options'],
                          {'evie_email_signature_text': None})
 
+    def test_odoo_link_tool_mangled_href_is_normalised(self):
+        """Native Link tool prefixes http://; write restores {{ website }}."""
+        with patch(WEBHOOK_POST, return_value=(True, 'event-id')):
+            self.user.write({
+                'x_evie_email_signature_html': (
+                    '<p>Regards<br>'
+                    '<a href="http://{{ website }}">Visit our website</a></p>'
+                ),
+            })
+        self.assertEqual(
+            self.user.x_evie_email_signature_html,
+            '<p>Regards<br><a href="{{ website }}">Visit our website</a></p>',
+        )
+        # Odoo does not pair plain text; leave it untouched.
+        self.assertFalse(self.user.x_evie_email_signature_text)
+
     def test_clearing_sends_null(self):
         self.user.x_evie_booking_page_url = 'https://calendly.com/tester'
         with patch(WEBHOOK_POST, return_value=(True, 'event-id')) as post:
