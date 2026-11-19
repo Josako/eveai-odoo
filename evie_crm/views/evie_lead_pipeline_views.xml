@@ -36,6 +36,7 @@
                 <field name="activity_ids"/>
                 <field name="name"/>
                 <field name="contact_name"/>
+                <field name="user_id"/>
                 <field name="x_evie_phase"/>
                 <field name="x_evie_source"/>
                 <field name="x_evie_qualification_score"/>
@@ -62,7 +63,9 @@
                             <div class="d-flex mt-auto align-items-center">
                                 <field name="activity_ids" widget="kanban_activity"/>
                             </div>
-                            <div class="ms-auto d-flex">
+                            <div class="ms-auto d-flex align-items-center gap-1">
+                                <field name="user_id" widget="many2one_avatar_user"
+                                       invisible="not user_id"/>
                                 <span t-if="record.x_evie_qualification_score.raw_value"
                                       t-attf-class="badge rounded-pill {{record.x_evie_score_color.raw_value == 6 and 'text-bg-success' or (record.x_evie_score_color.raw_value == 2 and 'text-bg-warning' or 'text-bg-danger')}}"
                                       title="Evie qualification score">
