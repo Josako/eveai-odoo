@@ -35,7 +35,7 @@ class MeetingObjective(models.Model):
     _description = 'Evie Meeting Objective'
     _inherit = ['evie.capsule.link', 'evie.meeting.membership.guard',
                 'mail.thread']
-    _order = 'plan_id, id'
+    _order = 'plan_id, position, id'
 
     #: Locally creatable (ad-hoc objectives on a plan); the record
     #: starts at sync_state 'pending' (the mixin default).
@@ -54,6 +54,11 @@ class MeetingObjective(models.Model):
         string='Dimensions', help='Canonical tags, one per line.')
     priority = fields.Selection(
         PRIORITY_SELECTION, string='Priority', default='MEDIUM', tracking=True)
+    position = fields.Integer(
+        string='Position',
+        help='Runtime order within the meeting plan; independent of priority. '
+             'Editable and mirrored in both directions.',
+    )
     rep_note = fields.Text(string='Rep Note')
     context_note = fields.Text(string='Context Note')
 

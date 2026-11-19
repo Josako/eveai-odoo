@@ -24,6 +24,7 @@
                         <group string="Objective">
                             <field name="objective_type"/>
                             <field name="priority"/>
+                            <field name="position"/>
                             <field name="origin"/>
                             <field name="plan_id"/>
                         </group>

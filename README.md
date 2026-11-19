@@ -16,6 +16,7 @@ instance and a TenantProject API key they do nothing.
 | `evie_crm` | `x_evie_*` anchor fields on `crm.lead` (chatter-tracked, rendered as branded open-in-Evie links), `evie.phase_stage_map` (tenant phase ↔ stage mapping, seeded), `[AUTO] Evie` automation rules, Evie actions on the lead form |
 | `evie_website` | Website Builder **Evie Chat** block (Strapi-style): drag onto a page, set magic link / chat client URL / chat API key in Customize. Complements the Embed Code / paste-snippet path (still supported, including on Odoo Online). Loads `EvieChat.init` on the published page. Depends on `website` + `evie_base` |
 | `evie_notifications` *(not yet in the release set)* | Evie notification center: bell in the Odoo top bar with live notifications about lead and activity changes and finished Evie actions (`evie.notification`). Install it on top of `evie_crm`. See `documentation/odoo-notification-center.md` |
+| `evie_meeting_planning` | Mirror models for objective/meeting templates and runtime plans/objectives. Runtime objectives carry a bidirectional `position`; preparation-created plans support source `SUGGESTED`. Current contract: 19.0.1.2.0. |
 | `evie_meetings` *(not yet in the release set)* | Meeting window for Meeting and Call activities, opened from the chatter: meeting details and preparation, participants, in-browser recording or audio upload with Evie transcription, and meeting notes, all stored in Evie on the activity's capsule. Install it on top of `evie_crm`. See `documentation/odoo-meeting-window.md` |
 
 ## Conventions

@@ -65,6 +65,11 @@
                     <field name="x_evie_proposed_content" readonly="1" nolabel="1"
                            colspan="2"/>
                 </group>
+                <group string="Evie preparation" colspan="2"
+                       invisible="not x_evie_preparation_content">
+                    <field name="x_evie_preparation_content" readonly="1" nolabel="1"
+                           colspan="2"/>
+                </group>
                 <!-- Personal outreach links: the destination starts at the
                      effective inherited value and accepts an activity-only
                      override. Clearing it restores the fallback chain. -->

@@ -196,8 +196,12 @@ export class MeetingWindow extends Component {
             // Meeting plan (add-odoo-meeting-library-sync): local mirrors
             plan: null,
             planTemplates: [],
+            standaloneObjectives: [],
+            selectedTemplateIds: [],
+            selectedObjectiveIds: [],
             planPickerOpen: false,
             planComposing: false,
+            planComposeBaseline: null,
             planPollCount: 0,
             objectiveForm: null, // {label, objective_type, intent, success_criterion}
             objectiveError: "",
@@ -470,8 +474,13 @@ export class MeetingWindow extends Component {
         // Guard against a serialised empty recordset ([]) — truthy but plan-less.
         this.state.plan = payload.plan && payload.plan.id ? payload.plan : null;
         this.state.planTemplates = payload.templates || [];
+        this.state.standaloneObjectives = payload.standalone_objectives || [];
         if (this.state.plan) {
-            this.state.planComposing = false;
+            if (this.state.planComposeBaseline === null
+                    || this.state.plan.objectives.length > this.state.planComposeBaseline) {
+                this.state.planComposing = false;
+                this.state.planComposeBaseline = null;
+            }
             browser.clearTimeout(this.planPollTimer);
             const notes = {};
             for (const objective of this.state.plan.objectives) {
@@ -496,11 +505,12 @@ export class MeetingWindow extends Component {
 
     schedulePlanPoll() {
         browser.clearTimeout(this.planPollTimer);
-        if (!this.state.planComposing || this.state.plan) {
+        if (!this.state.planComposing) {
             return;
         }
         if (this.state.planPollCount >= PLAN_POLL_MAX) {
             this.state.planComposing = false;
+            this.state.planComposeBaseline = null;
             this.notification.add(
                 _t("The plan is taking longer than expected to arrive. It will appear after the next synchronisation."),
                 { type: "warning" }
@@ -514,18 +524,38 @@ export class MeetingWindow extends Component {
         }, PLAN_POLL_INTERVAL_MS);
     }
 
-    async composePlan(templateMirrorId) {
+    openPlanPicker() {
+        this.state.selectedTemplateIds = [];
+        this.state.selectedObjectiveIds = [];
+        this.state.planPickerOpen = true;
+    }
+
+    togglePlanSource(kind, id) {
+        const key = kind === "template" ? "selectedTemplateIds" : "selectedObjectiveIds";
+        this.state[key] = this.state[key].includes(id)
+            ? this.state[key].filter(value => value !== id)
+            : [...this.state[key], id];
+    }
+
+    planSourceSelected(kind, id) {
+        return (kind === "template" ? this.state.selectedTemplateIds : this.state.selectedObjectiveIds).includes(id);
+    }
+
+    async composePlan() {
         this.state.planPickerOpen = false;
         this.state.planComposing = true;
         this.state.planPollCount = 0;
+        this.state.planComposeBaseline = this.state.plan?.objectives.length ?? null;
         try {
             await this.orm.call(MODEL, "evie_meeting_compose_plan", [
                 [this.activityId],
-                templateMirrorId || false,
+                this.state.selectedTemplateIds,
+                this.state.selectedObjectiveIds,
             ]);
             this.schedulePlanPoll();
         } catch (error) {
             this.state.planComposing = false;
+            this.state.planComposeBaseline = null;
             this.notification.add(errorMessage(error), { type: "danger" });
         }
     }
@@ -608,6 +638,39 @@ export class MeetingWindow extends Component {
             PERCEPTION: _t("Perception"),
             RELATIONSHIP: _t("Relationship"),
         };
+    }
+
+    get originLabels() {
+        return {
+            TEMPLATE: _t("Template"),
+            AD_HOC: _t("Ad-hoc"),
+            CARRY_OVER: _t("Carry-over"),
+            SUGGESTED: _t("Suggested"),
+        };
+    }
+
+    async moveObjective(objective, index, delta) {
+        if (!this.state.activity?.can_write) {
+            return;
+        }
+        const objectives = [...this.state.plan.objectives];
+        const otherIndex = index + delta;
+        if (otherIndex < 0 || otherIndex >= objectives.length) {
+            return;
+        }
+        const other = objectives[otherIndex];
+        const position = objective.position || (index + 1) * 10;
+        const otherPosition = other.position || (otherIndex + 1) * 10;
+        try {
+            await this.orm.write("meeting.objective", [objective.id], { position: otherPosition });
+            await this.orm.write("meeting.objective", [other.id], { position });
+            objectives[index] = { ...other, position };
+            objectives[otherIndex] = { ...objective, position: otherPosition };
+            this.state.plan.objectives = objectives;
+        } catch (error) {
+            this.notification.add(errorMessage(error), { type: "danger" });
+            await this.refreshPlan();
+        }
     }
 
     priorityBadgeClass(priority) {

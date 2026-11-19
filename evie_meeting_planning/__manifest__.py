@@ -1,6 +1,6 @@
 {
     'name': 'Evie Meeting Planning',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Sales/CRM',
     'summary': 'Mirror models for the Evie meeting library (objective and meeting templates) and meeting plans with objectives',
     'description': """
@@ -40,6 +40,12 @@ meeting plans through dedicated *mirror models* on the shared
   mirror models only — the synchronisation writes through it)
 * Local edits during an Evie outage are queued via ``local_dirty`` and
   retried by the scheduled job
+
+* Runtime objective ordering (19.0.1.2.0): editable ``position`` on
+  ``meeting.objective``, mirrored in both directions, with deterministic
+  ``plan_id, position, id`` ordering and upsert notification on reorders.
+  ``meeting.plan.source`` also accepts ``SUGGESTED`` for preparation-created
+  draft plans (mapping MEETING_OBJECTIVE_ODOO_CRM 1.1.0).
 
 The sync itself (field mappings, per-field ownership, reconciliation)
 lives Evie-side in the ODOO_CRM integration configuration; this module

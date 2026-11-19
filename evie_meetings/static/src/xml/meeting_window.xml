@@ -135,7 +135,10 @@
                                 <h4 class="o_evie_meeting__subheading">Preparation</h4>
                                 <div t-if="activity.note" class="o_evie_meeting__html" t-out="html(activity.note)"/>
                                 <t t-if="activity.preparation">
-                                    <div class="o_evie_meeting__label">Evie proposal</div>
+                                    <div t-if="activity.preparation_is_derived" class="o_evie_meeting__label">
+                                        Concise briefing derived from the meeting objectives. Open Documents below for the complete, versioned preparation. Run Prepare meeting after plan changes to refresh both.
+                                    </div>
+                                    <div t-else="" class="o_evie_meeting__label">Evie proposal</div>
                                     <div class="o_evie_meeting__html" t-out="html(activity.preparation)"/>
                                 </t>
                             </t>
@@ -170,6 +173,11 @@
                                           t-esc="state.plan.sync_state"
                                           title="Synchronisation state with Evie"/>
                                 </t>
+                                <button t-if="state.plan and state.plan.status !== 'CONFIRMED' and activity.can_write and !state.planComposing"
+                                        type="button" class="btn btn-sm btn-outline-secondary ms-2"
+                                        t-on-click="openPlanPicker">
+                                    <i class="fa fa-clone" aria-hidden="true"/> Templates
+                                </button>
                                 <button t-if="state.plan and activity.can_write and !state.objectiveForm"
                                         type="button" class="btn btn-sm btn-secondary ms-2"
                                         t-on-click="() => this.openObjectiveForm()">
@@ -177,39 +185,63 @@
                                 </button>
                             </h3>
 
-                            <!-- No plan yet: the add-plan affordance -->
-                            <t t-if="!state.plan and !state.planComposing">
-                                <t t-if="!state.planPickerOpen">
-                                    <p class="o_evie_meeting__label">No plan yet for this meeting.</p>
-                                    <button t-if="activity.can_write" type="button" class="btn btn-sm btn-primary"
-                                            t-on-click="() => this.state.planPickerOpen = true">
-                                        <i class="fa fa-bullseye me-1" aria-hidden="true"/>Add plan
-                                    </button>
-                                </t>
-                                <t t-else="">
-                                    <p class="o_evie_meeting__label">Plan from a library template, or start empty:</p>
-                                    <div class="o_evie_meeting__plan-picker">
-                                        <button type="button" class="btn btn-sm btn-outline-primary w-100 text-start"
-                                                t-on-click="() => this.composePlan(false)">
-                                            <i class="fa fa-file-o me-1" aria-hidden="true"/>Empty plan
+                            <t t-if="!state.plan and !state.planComposing and !state.planPickerOpen">
+                                <p class="o_evie_meeting__label">No plan yet for this meeting.</p>
+                                <button t-if="activity.can_write" type="button" class="btn btn-sm btn-primary"
+                                        t-on-click="openPlanPicker">
+                                    <i class="fa fa-bullseye me-1" aria-hidden="true"/>Add plan
+                                </button>
+                            </t>
+
+                            <!-- Multi-source composition for new and existing draft plans -->
+                            <t t-if="state.planPickerOpen">
+                                <div class="o_evie_meeting__plan-picker">
+                                    <p class="o_evie_meeting__label">
+                                        Select any number of templates and standalone objectives. Copies are appended to the plan.
+                                    </p>
+                                    <div t-if="state.planTemplates.length" class="mb-2">
+                                        <div class="o_evie_meeting__label">Meeting templates</div>
+                                        <label t-foreach="state.planTemplates" t-as="template" t-key="template.id"
+                                               class="d-flex align-items-start gap-2 small mb-1">
+                                            <input type="checkbox" class="form-check-input mt-1"
+                                                   t-att-checked="planSourceSelected('template', template.id)"
+                                                   t-on-change="() => this.togglePlanSource('template', template.id)"/>
+                                            <span t-esc="template.name" title="template.description"/>
+                                        </label>
+                                    </div>
+                                    <div t-if="state.standaloneObjectives.length" class="mb-2">
+                                        <div class="o_evie_meeting__label">Standalone objectives</div>
+                                        <label t-foreach="state.standaloneObjectives" t-as="objective" t-key="objective.id"
+                                               class="d-flex align-items-start gap-2 small mb-1">
+                                            <input type="checkbox" class="form-check-input mt-1"
+                                                   t-att-checked="planSourceSelected('objective', objective.id)"
+                                                   t-on-change="() => this.togglePlanSource('objective', objective.id)"/>
+                                            <span t-esc="objective.name" title="objective.description"/>
+                                        </label>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                                t-on-click="composePlan">
+                                            <i class="fa fa-file-o me-1" aria-hidden="true"/>
+                                            <t t-if="state.plan">Add selected</t>
+                                            <t t-else="">Start empty</t>
                                         </button>
-                                        <button t-foreach="state.planTemplates" t-as="template" t-key="template.id"
-                                                type="button" class="btn btn-sm btn-outline-primary w-100 text-start"
-                                                t-att-title="template.description"
-                                                t-on-click="() => this.composePlan(template.id)">
-                                            <i class="fa fa-clone me-1" aria-hidden="true"/><t t-esc="template.name"/>
+                                        <button type="button" class="btn btn-sm btn-primary"
+                                                t-if="state.plan and (state.selectedTemplateIds.length or state.selectedObjectiveIds.length)"
+                                                t-on-click="composePlan">
+                                            <i class="fa fa-clone me-1" aria-hidden="true"/>Add selected
                                         </button>
                                         <button type="button" class="btn btn-sm btn-link"
                                                 t-on-click="() => this.state.planPickerOpen = false">Cancel</button>
                                     </div>
-                                </t>
+                                </div>
                             </t>
 
-                            <!-- Pending: the composed plan is on its way -->
-                            <t t-if="!state.plan and state.planComposing">
+                            <!-- Pending: composed objectives are on their way -->
+                            <t t-if="state.planComposing">
                                 <p class="o_evie_meeting__label">
                                     <i class="fa fa-circle-o-notch fa-spin me-1" aria-hidden="true"/>
-                                    Planning the meeting in Evie — the objectives appear here in a moment…
+                                    Planning the meeting in Evie — new objectives appear here in a moment…
                                 </p>
                             </t>
 
@@ -226,8 +258,23 @@
                                               t-esc="objectiveTypeLabels[objective.objective_type] || objective.objective_type"/>
                                         <span t-attf-class="badge rounded-pill {{ priorityBadgeClass(objective.priority) }}"
                                               t-esc="objective.priority"/>
-                                        <span t-if="objective.origin === 'AD_HOC'" class="badge rounded-pill text-bg-light"
-                                              title="Added ad-hoc">ad-hoc</span>
+                                        <span class="badge rounded-pill text-bg-light"
+                                              t-att-title="objective.origin"
+                                              t-esc="originLabels[objective.origin] || objective.origin"/>
+                                        <button t-if="activity.can_write and objective_index > 0" type="button"
+                                                class="btn btn-sm btn-link p-0 ms-1"
+                                                title="Move objective up"
+                                                t-att-aria-label="`Move ${objective.name} up`"
+                                                t-on-click="() => this.moveObjective(objective, objective_index, -1)">
+                                            <i class="fa fa-chevron-up" aria-hidden="true"/>
+                                        </button>
+                                        <button t-if="activity.can_write and objective_index &lt; state.plan.objectives.length - 1" type="button"
+                                                class="btn btn-sm btn-link p-0 ms-1"
+                                                title="Move objective down"
+                                                t-att-aria-label="`Move ${objective.name} down`"
+                                                t-on-click="() => this.moveObjective(objective, objective_index, 1)">
+                                            <i class="fa fa-chevron-down" aria-hidden="true"/>
+                                        </button>
                                         <button t-if="activity.can_write" type="button"
                                                 class="btn btn-sm btn-link text-danger p-0 ms-1"
                                                 title="Remove from the plan"

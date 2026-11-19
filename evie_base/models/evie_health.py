@@ -84,6 +84,8 @@ EXPECTED_FIELDS = {
             # Email envelope subjects (evie_crm 19.0.1.39.0)
             'x_evie_proposed_subject',
             'x_evie_final_subject',
+            # Derived internal preparation (evie_crm 19.0.1.41.0)
+            'x_evie_preparation_content',
         ],
         # Provider-neutral delivery idempotency (evie_crm 19.0.1.40.0)
         'mail.mail': [
