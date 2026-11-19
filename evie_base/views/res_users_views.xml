@@ -24,25 +24,20 @@
                                options="{'codeview': true, 'height': 180, 'resizable': true}"
                                class="border border-secondary"
                                placeholder="Kind regards,&#10;Your name&#10;{{ website }}"/>
-                        <label for="x_evie_email_signature_text" colspan="2"/>
-                        <field name="x_evie_email_signature_text" readonly="0" rows="6"
-                               nolabel="1" colspan="2"
-                               placeholder="Kind regards,&#10;Your name&#10;{{ website }}"/>
                         <p class="text-muted" colspan="2">
                             Used only for Email activities sent through Evie.
                             For a tracked personal URL, use the editor Link
                             tool with display text and
                             <code>{{ website }}</code> as the URL — saves
                             normalise Odoo's
-                            <code>http://{{ website }}</code> rewrite. Edit
-                            HTML and plain text independently here; Evie admin
-                            can pair them. Your native Odoo signature is not
-                            used or changed.
+                            <code>http://{{ website }}</code> rewrite.
+                            Plain-text email uses this HTML with tags stripped.
+                            Your native Odoo signature is not used or changed.
                         </p>
                     </group>
                     <group string="Synchronisation">
                         <p class="text-muted">
-                            Your booking page URL, Evie Email signatures and your
+                            Your booking page URL, Evie Email signature and your
                             language (Preferences tab) are synchronised with Evie —
                             edits in either surface update the other. A language without an entry in the Evie language
                             mapping (Evie ▸ Configuration) is never synchronised.

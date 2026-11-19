@@ -34,12 +34,10 @@ class TestEvieUserPreferences(TransactionCase):
                       self.env['res.users'].SELF_READABLE_FIELDS)
         self.assertIn('x_evie_booking_page_url',
                       self.env['res.users'].SELF_WRITEABLE_FIELDS)
-        for field_name in (
-                'x_evie_email_signature_html', 'x_evie_email_signature_text'):
-            self.assertIn(field_name,
-                          self.env['res.users'].SELF_READABLE_FIELDS)
-            self.assertIn(field_name,
-                          self.env['res.users'].SELF_WRITEABLE_FIELDS)
+        self.assertIn('x_evie_email_signature_html',
+                      self.env['res.users'].SELF_READABLE_FIELDS)
+        self.assertIn('x_evie_email_signature_html',
+                      self.env['res.users'].SELF_WRITEABLE_FIELDS)
 
     def test_own_preferences_editable_without_admin(self):
         with patch(WEBHOOK_POST, return_value=(True, 'event-id')):
@@ -69,20 +67,18 @@ class TestEvieUserPreferences(TransactionCase):
         with patch(WEBHOOK_POST, return_value=(True, 'event-id')) as post:
             self.user.write({
                 'x_evie_email_signature_html': '<p>Regards<br>{{ website }}</p>',
-                'x_evie_email_signature_text': 'Regards\n{{ website }}',
             })
         self.assertEqual(post.call_count, 1)
         self.assertEqual(post.call_args[0][1]['customisation_options'], {
             'evie_email_signature_html': '<p>Regards<br>{{ website }}</p>',
-            'evie_email_signature_text': 'Regards\n{{ website }}',
         })
 
     def test_clearing_signature_sends_null(self):
-        self.user.x_evie_email_signature_text = 'Regards'
+        self.user.x_evie_email_signature_html = '<p>Regards</p>'
         with patch(WEBHOOK_POST, return_value=(True, 'event-id')) as post:
-            self.user.write({'x_evie_email_signature_text': False})
+            self.user.write({'x_evie_email_signature_html': False})
         self.assertEqual(post.call_args[0][1]['customisation_options'],
-                         {'evie_email_signature_text': None})
+                         {'evie_email_signature_html': None})
 
     def test_odoo_link_tool_mangled_href_is_normalised(self):
         """Native Link tool prefixes http://; write restores {{ website }}."""
@@ -97,8 +93,6 @@ class TestEvieUserPreferences(TransactionCase):
             self.user.x_evie_email_signature_html,
             '<p>Regards<br><a href="{{ website }}">Visit our website</a></p>',
         )
-        # Odoo does not pair plain text; leave it untouched.
-        self.assertFalse(self.user.x_evie_email_signature_text)
 
     def test_clearing_sends_null(self):
         self.user.x_evie_booking_page_url = 'https://calendly.com/tester'

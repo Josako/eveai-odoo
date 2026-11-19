@@ -269,19 +269,10 @@ $o-evie-lilac: #9c8ae1;
     }
 }
 
-// My Preferences Evie signatures: keep both editors visible and clickable.
-// Odoo's text autosizer otherwise stretches the textarea to the WYSIWYG grid
-// row's computed height (observed at 740px), while the empty HTML editor has
-// no useful click target.
+// My Preferences Evie HTML signature: give the empty editor a useful click target.
 .o_form_view {
     .o_field_widget[name="x_evie_email_signature_html"] .note-editable {
         min-height: 180px;
-    }
-
-    .o_field_widget[name="x_evie_email_signature_text"] textarea.o_input {
-        height: 8rem !important;
-        max-height: 16rem;
-        resize: vertical;
     }
 }
 
@@ -936,6 +927,10 @@ $o-evie-lilac: #9c8ae1;
             border-color: var(--evie-kanban-column-drop-border) !important;
             background: var(--evie-kanban-column-drop-bg) !important;
             box-shadow: var(--evie-kanban-column-drop-ring);
+
+            .o_kanban_header {
+                background: var(--evie-kanban-column-drop-bg) !important;
+            }
         }
     }
 
@@ -943,8 +938,9 @@ $o-evie-lilac: #9c8ae1;
         // Vertical breathing room only — horizontal inset comes from
         // --KanbanGroup-padding-h so the title row lines up with the cards
         // and the gear sits on the same right edge as the card column.
+        // Opaque column fill: sticky headers otherwise let cards show through.
         padding: 0.7rem 0 0.45rem !important;
-        background: transparent !important;
+        background: var(--evie-kanban-column-bg) !important;
         border: 0 !important;
         box-shadow: none !important;
         overflow: visible;
