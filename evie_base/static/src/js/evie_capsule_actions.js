@@ -99,6 +99,8 @@ export class EvieCapsuleActions extends Component {
         resId: { type: [Number, Boolean], optional: true },
         capsuleIdField: { type: String, optional: true },
         onSettled: { type: Function, optional: true },
+        /** Host form record (evie_actions field): save-before-preview without closing. */
+        record: { type: Object, optional: true },
         /** @deprecated Kept for call-site compatibility; layout is always the Actions menu. */
         stacked: { type: Boolean, optional: true },
     };
@@ -466,9 +468,18 @@ export class EvieCapsuleActions extends Component {
         }
         this.closeMenu();
         if ([PREVIEW_EMAIL_ACTION, SEND_EMAIL_ACTION].includes(action.action_type)) {
+            // Activity dialog Save closes the popup; save the dirty form here
+            // instead, then pass editorial so Evie can compose before inbound
+            // upsert catches up.
+            if (!(await this._saveHostRecordIfNeeded())) {
+                return;
+            }
+            const editorial = this._editorialDraft();
             this.dialogService.add(EvieEmailDeliveryDialog, {
-                onPreview: (args) => this._executeEmailAction(PREVIEW_EMAIL_ACTION, args),
-                onSend: (args) => this._executeEmailAction(SEND_EMAIL_ACTION, args),
+                onPreview: (args) => this._executeEmailAction(
+                    PREVIEW_EMAIL_ACTION, { ...args, editorial }),
+                onSend: (args) => this._executeEmailAction(
+                    SEND_EMAIL_ACTION, { ...args, editorial }),
                 onSettled: this.props.onSettled,
             });
             return;
@@ -479,6 +490,44 @@ export class EvieCapsuleActions extends Component {
         // active -> selector rules); only when it answers choice_required
         // does the picker open as the fallback (see _execute).
         await this._execute(action, null);
+    }
+
+    async _saveHostRecordIfNeeded() {
+        const record = this.props.record;
+        if (!record || typeof record.save !== "function") {
+            return true;
+        }
+        try {
+            const dirty = typeof record.isDirty === "function"
+                ? await record.isDirty()
+                : Boolean(record.dirty);
+            if (!dirty) {
+                return true;
+            }
+            const saved = await record.save({ reload: true });
+            return saved !== false;
+        } catch {
+            this.notification.add(
+                _t("Could not save the activity before opening Email preview."),
+                { type: "danger" },
+            );
+            return false;
+        }
+    }
+
+    _editorialDraft() {
+        const data = this.props.record?.data;
+        if (!data) {
+            return {};
+        }
+        const draft = {};
+        if ("x_evie_final_subject" in data) {
+            draft.final_subject = data.x_evie_final_subject || "";
+        }
+        if ("x_evie_final_content" in data) {
+            draft.final_content = data.x_evie_final_content || "";
+        }
+        return draft;
     }
 
     async _executeEmailAction(actionType, args) {

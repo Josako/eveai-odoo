@@ -67,6 +67,24 @@
 $o-evie-purple: #99498f;
 $o-evie-lilac: #9c8ae1;
 
+// Evie Phase statusbar on the lead Evie ▸ Qualification group: native
+// statusbar chrome with brand accent on the current funnel step.
+.o_form_view .o_evie_card .o_field_widget.o_evie_phase_statusbar,
+.o_form_view .o_evie_card .o_field_widget[name="x_evie_phase"] {
+    .o_statusbar_status {
+        // Keep native arrow direction (row-reverse); just left-align in the card.
+        margin-left: 0;
+        --o-statusbar-background-active: #{rgba($o-evie-purple, 0.14)};
+        --o-statusbar-border-active: #{$o-evie-purple};
+        --o-statusbar-background-hover: #{rgba($o-evie-purple, 0.08)};
+    }
+
+    .o_arrow_button_current {
+        color: $o-evie-purple !important;
+        font-weight: 700;
+    }
+}
+
 // Form sheet (every form view, md and up; dialogs and mobile keep the core
 // look): a softly rounded card with a light shadow. Layout and spacing stay
 // Odoo's own.

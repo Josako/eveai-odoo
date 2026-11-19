@@ -8,6 +8,7 @@
                                 resId="props.record.resId || false"
                                 capsuleIdField="props.capsuleIdField"
                                 status="props.record.data[props.name] || false"
+                                record="props.record"
                                 onSettled.bind="onSettled"/>
             <p t-if="showFieldWaiting" class="o_evie_actions__waiting" role="status">
                 <i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/>

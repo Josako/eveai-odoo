@@ -40,19 +40,23 @@
                          Context → Synchronisation — content before plumbing. -->
                     <group name="evie_context" class="o_evie_card">
                         <group string="Qualification" name="evie_qualification">
-                            <!-- Editable (add-inbound-odoo-sync): direct phase
-                                 edits post via the stage-change channel. The
-                                 other x_evie_* fields stay readonly =
-                                 Evie-master. -->
-                            <field name="x_evie_phase"/>
+                            <!-- Statusbar (Evie-styled) instead of a plain
+                                 Selection dropdown — same click-to-set
+                                 channel as before. Full width so the funnel
+                                 steps can breathe. -->
+                            <label for="x_evie_phase" string="Evie Phase"/>
+                            <field name="x_evie_phase" widget="statusbar"
+                                   options="{'clickable': '1'}"
+                                   class="o_evie_phase_statusbar"
+                                   nolabel="1" colspan="2"/>
                             <field name="x_evie_qualification_score" readonly="1"
                                    widget="progressbar"/>
                             <field name="x_evie_source" readonly="1"/>
-                            <!-- Editable + mirrored (crm-sync-polish), like
-                                 x_evie_phase: rep picks a language, it syncs
-                                 back as the Evie ISO code. The dropdown offers
-                                 exactly the languages of evie.language_map —
-                                 enforced server-side in res_lang.name_search
+                            <!-- Editable + mirrored (crm-sync-polish): rep
+                                 picks a language, it syncs back as the Evie
+                                 ISO code. The dropdown offers exactly the
+                                 languages of evie.language_map — enforced
+                                 server-side in res_lang.name_search
                                  (context key evie_mapped_only), including
                                  not-activated languages. -->
                             <field name="x_evie_language" options="{'no_create': True}"
