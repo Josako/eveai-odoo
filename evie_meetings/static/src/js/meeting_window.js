@@ -195,6 +195,9 @@ export class MeetingWindow extends Component {
             savingType: {},
             // Meeting plan (add-odoo-meeting-library-sync): local mirrors
             plan: null,
+            intentionDraft: "",
+            intentionStatus: "", // saving | error | ""
+            intentionError: "",
             planTemplates: [],
             standaloneObjectives: [],
             selectedTemplateIds: [],
@@ -473,6 +476,9 @@ export class MeetingWindow extends Component {
     applyPlan(payload) {
         // Guard against a serialised empty recordset ([]) — truthy but plan-less.
         this.state.plan = payload.plan && payload.plan.id ? payload.plan : null;
+        this.state.intentionDraft = this.state.plan?.intention || "";
+        this.state.intentionStatus = "";
+        this.state.intentionError = "";
         this.state.planTemplates = payload.templates || [];
         this.state.standaloneObjectives = payload.standalone_objectives || [];
         if (this.state.plan) {
@@ -592,6 +598,23 @@ export class MeetingWindow extends Component {
             await this.refreshPlan();
         } catch (error) {
             this.state.objectiveError = errorMessage(error);
+        }
+    }
+
+    async saveIntention() {
+        if (!this.state.plan || this.state.plan.status === 'CONFIRMED') return;
+        this.state.intentionStatus = "saving";
+        this.state.intentionError = "";
+        try {
+            await this.orm.write("meeting.plan", [this.state.plan.id], {
+                intention: this.state.intentionDraft,
+            });
+            this.state.plan.intention = this.state.intentionDraft;
+            this.state.intentionStatus = "";
+            this.notification.add(_t("Commercial intention saved — it syncs to Evie in the background."), { type: "success" });
+        } catch (error) {
+            this.state.intentionStatus = "error";
+            this.state.intentionError = errorMessage(error);
         }
     }
 

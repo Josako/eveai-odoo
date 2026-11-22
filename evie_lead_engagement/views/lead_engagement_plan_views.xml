@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="lead_engagement_plan_view_form" model="ir.ui.view">
+        <field name="name">lead.engagement.plan.form</field>
+        <field name="model">lead.engagement.plan</field>
+        <field name="arch" type="xml">
+            <form string="Engagement Plan">
+                <sheet>
+                    <widget name="evie_brand_header" title="EVIE"/>
+                    <group name="evie_context" string="Commercial Engagement">
+                        <field name="lead_id"/>
+                        <field name="status"/>
+                        <field name="current_intention"/>
+                        <field name="intention_context"/>
+                        <field name="intention_origin"/>
+                        <field name="playbook_ids" widget="many2many_tags"/>
+                        <field name="playbook_selection_origin"/>
+                    </group>
+                    <group name="knowledge" string="Customer Knowledge">
+                        <field name="knowledge_item_ids">
+                            <list>
+                                <field name="dimension_key"/>
+                                <field name="summary"/>
+                                <field name="status"/>
+                                <field name="knowledge_origin"/>
+                                <field name="curation_status"/>
+                                <field name="evidence_capsule_id" widget="evie_link" options="{'kind': 'capsule'}"/>
+                                <field name="framework_lens"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group name="synchronisation" string="Synchronisation">
+                        <field name="last_consolidated_at"/>
+                        <field name="last_consolidation_run_id"/>
+                        <field name="revision"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="lead_engagement_plan_view_tree" model="ir.ui.view">
+        <field name="name">lead.engagement.plan.tree</field>
+        <field name="model">lead.engagement.plan</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="lead_id"/>
+                <field name="current_intention"/>
+                <field name="status"/>
+                <field name="last_consolidated_at"/>
+            </list>
+        </field>
+    </record>
+</odoo>

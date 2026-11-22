@@ -29,6 +29,12 @@
                             <field name="activity_id"/>
                         </group>
                     </group>
+                    <group string="Commercial Intention" colspan="2">
+                        <field name="intention"/>
+                        <field name="intention_context"/>
+                        <field name="intention_origin"/>
+                        <field name="playbook_ids" widget="many2many_tags"/>
+                    </group>
                     <group string="Notes" colspan="2">
                         <field name="notes" nolabel="1"
                                placeholder="Planning notes (markdown)"/>

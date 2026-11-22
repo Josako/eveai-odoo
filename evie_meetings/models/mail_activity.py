@@ -399,6 +399,11 @@ class MailActivity(models.Model):
                 'status': plan.status or '',
                 'meeting_kind': plan.meeting_kind or '',
                 'notes': plan.notes or '',
+                'intention': plan.intention or '',
+                'intention_origin': plan.intention_origin or '',
+                'intention_context': plan.intention_context or '',
+                'playbooks': [{'id': template.id, 'name': template.name}
+                              for template in plan.playbook_ids],
                 'sync_state': plan.sync_state,
                 'objectives': [
                     self._evie_meeting_objective_payload(objective)

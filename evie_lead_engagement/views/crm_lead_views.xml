@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_view_form_evie_engagement" model="ir.ui.view">
+        <field name="name">crm.lead.form.evie.engagement</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <page name="evie" position="after">
+                <page string="Engagement" name="evie_engagement">
+                    <field name="engagement_plan_ids" mode="list">
+                        <list>
+                            <field name="current_intention"/>
+                            <field name="status"/>
+                            <field name="last_consolidated_at"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+</odoo>

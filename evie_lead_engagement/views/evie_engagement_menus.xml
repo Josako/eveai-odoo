@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_lead_engagement_plans" model="ir.actions.act_window">
+        <field name="name">Engagement Plans</field>
+        <field name="res_model">lead.engagement.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_evie_engagement_root" name="Evie Engagement" sequence="45"/>
+    <menuitem id="menu_evie_engagement_plans" name="Engagement Plans"
+              parent="menu_evie_engagement_root"
+              action="action_lead_engagement_plans"/>
+</odoo>

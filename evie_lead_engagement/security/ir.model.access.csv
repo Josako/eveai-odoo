@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_lead_engagement_plan_user,lead.engagement.plan user,model_lead_engagement_plan,group_evie_engagement_user,1,1,0,0
+access_lead_engagement_plan_manager,lead.engagement.plan manager,model_lead_engagement_plan,group_evie_engagement_manager,1,1,1,1
+access_lead_engagement_plan_sale_user,lead.engagement.plan sale user,model_lead_engagement_plan,sales_team.group_sale_salesman,1,1,0,0
+access_lead_engagement_plan_sale_manager,lead.engagement.plan sale manager,model_lead_engagement_plan,sales_team.group_sale_manager,1,1,0,1
+access_lead_engagement_knowledge_user,lead.engagement.knowledge user,model_lead_engagement_knowledge,group_evie_engagement_user,1,1,0,0
+access_lead_engagement_knowledge_manager,lead.engagement.knowledge manager,model_lead_engagement_knowledge,group_evie_engagement_manager,1,1,1,1
+access_lead_engagement_knowledge_sale_user,lead.engagement.knowledge sale user,model_lead_engagement_knowledge,sales_team.group_sale_salesman,1,1,0,0
+access_lead_engagement_knowledge_sale_manager,lead.engagement.knowledge sale manager,model_lead_engagement_knowledge,sales_team.group_sale_manager,1,1,0,1

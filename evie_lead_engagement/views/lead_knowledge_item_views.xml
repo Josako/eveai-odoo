@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="lead_knowledge_item_view_form" model="ir.ui.view">
+        <field name="name">lead.engagement.knowledge.form</field>
+        <field name="model">lead.engagement.knowledge</field>
+        <field name="arch" type="xml">
+            <form string="Knowledge Item">
+                <sheet>
+                    <group name="knowledge" string="Canonical Knowledge">
+                        <field name="engagement_plan_id"/>
+                        <field name="dimension_key"/>
+                        <field name="status"/>
+                        <field name="summary"/>
+                        <field name="structured_value"/>
+                        <field name="knowledge_origin"/>
+                        <field name="open_question"/>
+                        <field name="curation_status"/>
+                    </group>
+                    <group name="evidence" string="Evidence and Framework Lenses">
+                        <field name="evidence_summary"/>
+                        <field name="evidence_capsule_id" widget="evie_link" options="{'kind': 'capsule'}"/>
+                        <field name="framework_lens"/>
+                    </group>
+                    <group name="synchronisation" string="Synchronisation">
+                        <field name="last_evidence_at"/>
+                        <field name="last_confirmed_at"/>
+                        <field name="last_consolidated_at"/>
+                        <field name="revision"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="lead_knowledge_item_view_tree" model="ir.ui.view">
+        <field name="name">lead.engagement.knowledge.tree</field>
+        <field name="model">lead.engagement.knowledge</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="dimension_key"/>
+                <field name="summary"/>
+                <field name="status"/>
+                <field name="knowledge_origin"/>
+                <field name="curation_status"/>
+            </list>
+        </field>
+    </record>
+</odoo>

@@ -237,6 +237,32 @@
                                 </div>
                             </t>
 
+                            <!-- Commercial intention comes before its supporting objectives. -->
+                            <t t-if="state.plan">
+                                <div class="o_evie_meeting__objective o_evie_meeting__intention">
+                                    <h4 class="o_evie_meeting__subheading">Commercial intention</h4>
+                                    <p t-if="state.plan.intention" t-esc="state.plan.intention"/>
+                                    <p t-else="" class="o_evie_meeting__label">No commercial intention set.</p>
+                                    <p t-if="state.plan.intention_context" class="o_evie_meeting__label" t-esc="state.plan.intention_context"/>
+                                    <div t-if="state.plan.playbooks.length" class="d-flex flex-wrap gap-1 mb-2">
+                                        <span t-foreach="state.plan.playbooks" t-as="playbook" t-key="playbook.id"
+                                              class="badge rounded-pill text-bg-light" t-esc="playbook.name"/>
+                                    </div>
+                                    <t t-if="activity.can_write and state.plan.status !== 'CONFIRMED'">
+                                        <textarea class="form-control" rows="2"
+                                                  aria-label="Edit commercial intention"
+                                                  t-model="state.intentionDraft"/>
+                                        <button type="button" class="btn btn-sm btn-outline-primary mt-1"
+                                                t-att-disabled="state.intentionStatus === 'saving'"
+                                                t-on-click="saveIntention">
+                                            <t t-if="state.intentionStatus === 'saving'">Saving…</t>
+                                            <t t-else="">Save intention</t>
+                                        </button>
+                                        <span t-if="state.intentionStatus === 'error'" class="text-danger ms-2" t-esc="state.intentionError"/>
+                                    </t>
+                                </div>
+                            </t>
+
                             <!-- Pending: composed objectives are on their way -->
                             <t t-if="state.planComposing">
                                 <p class="o_evie_meeting__label">

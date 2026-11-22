@@ -48,6 +48,12 @@ class MeetingPlan(models.Model):
 
     # --- Shared (both) ---
     notes = fields.Text(string='Notes')
+    intention = fields.Text(string='Commercial Intention', tracking=True)
+    intention_origin = fields.Selection(
+        [('USER', 'Representative'), ('SUGGESTED', 'Suggested')], readonly=True)
+    intention_context = fields.Text(string='Intention Rationale')
+    playbook_ids = fields.Many2many(
+        'meeting.template', string='Selected Playbooks', readonly=True)
 
     # --- Objectives: the pure inverse of the member side. Not readonly
     # in the view so reps can inline-create ad-hoc objectives; linking

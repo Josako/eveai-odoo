@@ -683,6 +683,11 @@ $evie-recording-red: #e03131;
         margin-top: 0.35rem;
     }
 
+    &__intention {
+        border-left: 3px solid $evie-purple;
+        margin-bottom: 1rem;
+    }
+
     &__objective-form {
         margin-top: 0.5rem;
         padding: 0.6rem 0.75rem;
