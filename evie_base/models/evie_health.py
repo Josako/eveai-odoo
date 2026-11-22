@@ -42,6 +42,10 @@ EXPECTED_MODELS = {
         'meeting.plan',
         'meeting.objective',
     ],
+    'evie_lead_engagement': [
+        'lead.engagement.plan',
+        'lead.engagement.knowledge',
+    ],
 }
 EXPECTED_FIELDS = {
     # res.users preference extension (evie_base 19.0.1.20.0,
@@ -94,6 +98,13 @@ EXPECTED_FIELDS = {
     },
     # crm.lead extension (evie_marketing_initiative 19.0.1.0.0,
     # odoo-marketing-adapter)
+    'evie_lead_engagement': {
+        'lead.engagement.knowledge': [
+            'dimension_label',
+            'dimension_order',
+            'framework_keys',
+        ],
+    },
     'evie_marketing_initiative': {
         'crm.lead': [
             'initiative_id',

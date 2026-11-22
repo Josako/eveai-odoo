@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cron_evie_engagement_plan_retry_dirty" model="ir.cron">
+        <field name="name">Evie: retry engagement plan write-backs (local_dirty)</field>
+        <field name="model_id" ref="model_lead_engagement_plan"/>
+        <field name="state">code</field>
+        <field name="code">model.evie_retry_local_dirty()</field>
+        <field name="interval_number">30</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="cron_evie_knowledge_retry_dirty" model="ir.cron">
+        <field name="name">Evie: retry lead knowledge write-backs (local_dirty)</field>
+        <field name="model_id" ref="model_lead_engagement_knowledge"/>
+        <field name="state">code</field>
+        <field name="code">model.evie_retry_local_dirty()</field>
+        <field name="interval_number">30</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

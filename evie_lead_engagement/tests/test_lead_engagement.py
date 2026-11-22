@@ -61,6 +61,32 @@ class TestLeadEngagementMirrors(TransactionCase):
         with self.assertRaises(ValidationError):
             self.Knowledge.with_context(**SYNC).create(values)
 
+    def test_knowledge_uses_canonical_order_and_presentation_fields(self):
+        plan = self._plan(self._lead())
+        values = [
+            {'dimension_key': 'next_step', 'dimension_label': 'Next Commitment',
+             'dimension_order': 14, 'framework_keys': []},
+            {'dimension_key': 'pain', 'dimension_label': 'Business Pain',
+             'dimension_order': 2, 'framework_keys': ['spin', 'bant', 'meddpicc']},
+        ]
+        for value in values:
+            self.Knowledge.with_context(**SYNC).create({
+                'engagement_plan_id': plan.id,
+                'status': 'UNKNOWN',
+                **value,
+            })
+        ordered = self.Knowledge.search([('engagement_plan_id', '=', plan.id)])
+        self.assertEqual(
+            list(ordered.mapped('dimension_key')), ['pain', 'next_step'])
+        self.assertEqual(
+            ordered[0].framework_keys, ['spin', 'bant', 'meddpicc'])
+        for field_name in ('dimension_label', 'dimension_order', 'framework_keys'):
+            self.assertTrue(self.Knowledge._fields[field_name].readonly)
+        self.assertFalse(self.Knowledge._fields['summary'].readonly)
+        self.assertFalse(self.Knowledge._fields['status'].readonly)
+        self.assertFalse(self.Knowledge._fields['structured_value'].readonly)
+        self.assertFalse(self.Knowledge._fields['open_question'].readonly)
+
     def test_system_fields_are_readonly_in_views(self):
         form = self.env['ir.ui.view'].search([
             ('model', '=', 'lead.engagement.knowledge'), ('type', '=', 'form')], limit=1)

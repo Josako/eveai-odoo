@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Representative edits notify Evie; sync writes remain echo-guarded. -->
+    <record id="action_evie_engagement_plan_updated" model="ir.actions.server">
+        <field name="name">[AUTO] Evie: engagement plan upsert</field>
+        <field name="model_id" ref="model_lead_engagement_plan"/>
+        <field name="state">code</field>
+        <field name="code">records.evie_notify_upsert()</field>
+    </record>
+    <record id="automation_evie_engagement_plan_updated" model="base.automation">
+        <field name="name">[AUTO] Evie: engagement plan upsert</field>
+        <field name="model_id" ref="model_lead_engagement_plan"/>
+        <field name="trigger">on_write</field>
+        <field name="trigger_field_ids" eval="[
+            (4, ref('field_lead_engagement_plan__current_intention')),
+            (4, ref('field_lead_engagement_plan__intention_context')),
+            (4, ref('field_lead_engagement_plan__playbook_ids')),
+            (4, ref('field_lead_engagement_plan__active')),
+        ]"/>
+        <field name="action_server_ids" eval="[(4, ref('action_evie_engagement_plan_updated'))]"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="action_evie_knowledge_updated" model="ir.actions.server">
+        <field name="name">[AUTO] Evie: lead knowledge upsert</field>
+        <field name="model_id" ref="model_lead_engagement_knowledge"/>
+        <field name="state">code</field>
+        <field name="code">records.evie_notify_upsert()</field>
+    </record>
+    <record id="automation_evie_knowledge_updated" model="base.automation">
+        <field name="name">[AUTO] Evie: lead knowledge upsert</field>
+        <field name="model_id" ref="model_lead_engagement_knowledge"/>
+        <field name="trigger">on_write</field>
+        <field name="trigger_field_ids" eval="[
+            (4, ref('field_lead_engagement_knowledge__status')),
+            (4, ref('field_lead_engagement_knowledge__summary')),
+            (4, ref('field_lead_engagement_knowledge__structured_value')),
+            (4, ref('field_lead_engagement_knowledge__open_question')),
+            (4, ref('field_lead_engagement_knowledge__active')),
+        ]"/>
+        <field name="action_server_ids" eval="[(4, ref('action_evie_knowledge_updated'))]"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

@@ -1,0 +1,132 @@
+// Compact, accessible lead engagement knowledge overview.
+$evie-purple: #974a8c;
+
+.o_evie_engagement_overview {
+    &__intention {
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid var(--border-color, #dee2e6);
+        border-radius: 0.5rem;
+        background: var(--o-view-background-color, #fff);
+
+        h3,
+        p {
+            margin-bottom: 0.35rem;
+        }
+
+        h3 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+    }
+
+    h3 {
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    &__filter--active {
+        color: #fff !important;
+        border-color: $evie-purple !important;
+        background-color: $evie-purple !important;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.4rem;
+    }
+
+    &__tile {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-width: 0;
+        min-height: 2.25rem;
+        gap: 0.75rem;
+        padding: 0.45rem 0.65rem;
+        border: 1px solid var(--border-color, #dee2e6);
+        border-left-width: 3px;
+        border-radius: 0.35rem;
+        color: var(--body-color, #212529);
+        background: var(--o-view-background-color, #fff);
+        text-align: left;
+
+        &:hover,
+        &:focus-visible {
+            background: rgba($evie-purple, 0.06);
+            border-color: rgba($evie-purple, 0.45);
+        }
+
+        &--confirmed { border-left-color: var(--success, #198754); }
+        &--partial { border-left-color: #d97706; }
+        &--contradicted { border-left-color: var(--danger, #dc3545); }
+        &--stale { border-left-color: #b7791f; }
+        &--unknown { border-left-color: var(--border-color, #adb5bd); }
+        &--not-relevant {
+            border-left-color: var(--secondary, #6c757d);
+            opacity: 0.72;
+        }
+    }
+
+    &__label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__status {
+        position: relative;
+        flex: 0 0 auto;
+        display: inline-flex;
+        font-size: 1rem;
+    }
+
+    &__tile--confirmed &__status { color: var(--success, #198754); }
+    &__tile--partial &__status { color: #d97706; }
+    &__tile--contradicted &__status { color: var(--danger, #dc3545); }
+    &__tile--stale &__status { color: #b7791f; }
+    &__tile--unknown &__status { color: var(--text-muted, #6c757d); }
+    &__tile--not-relevant &__status { color: var(--secondary, #6c757d); }
+
+    &__tooltip {
+        position: absolute;
+        z-index: 10;
+        right: 0;
+        bottom: calc(100% + 0.4rem);
+        display: none;
+        width: 220px;
+        padding: 0.5rem 0.65rem;
+        border: 1px solid var(--border-color, #dee2e6);
+        border-radius: 0.35rem;
+        color: var(--body-color, #212529);
+        background: var(--o-view-background-color, #fff);
+        box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.12);
+        font-size: 0.75rem;
+        font-weight: 400;
+        white-space: normal;
+
+        strong,
+        span {
+            display: block;
+        }
+    }
+
+    &__tile:hover &__tooltip,
+    &__tile:focus &__tooltip {
+        display: block;
+    }
+}
+
+@media (min-width: 1400px) {
+    .o_evie_engagement_overview__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .o_evie_engagement_overview__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

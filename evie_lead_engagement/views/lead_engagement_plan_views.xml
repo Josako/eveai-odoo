@@ -17,17 +17,7 @@
                         <field name="playbook_selection_origin"/>
                     </group>
                     <group name="knowledge" string="Customer Knowledge">
-                        <field name="knowledge_item_ids">
-                            <list>
-                                <field name="dimension_key"/>
-                                <field name="summary"/>
-                                <field name="status"/>
-                                <field name="knowledge_origin"/>
-                                <field name="curation_status"/>
-                                <field name="evidence_capsule_id" widget="evie_link" options="{'kind': 'capsule'}"/>
-                                <field name="framework_lens"/>
-                            </list>
-                        </field>
+                        <field name="knowledge_item_ids" widget="evie_engagement_overview"/>
                     </group>
                     <group name="synchronisation" string="Synchronisation">
                         <field name="last_consolidated_at"/>

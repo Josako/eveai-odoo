@@ -17,12 +17,15 @@ class LeadEngagementKnowledge(models.Model):
     _name = 'lead.engagement.knowledge'
     _description = 'Evie Lead Knowledge Item'
     _inherit = ['evie.capsule.link', 'mail.thread']
-    _order = 'dimension_key, id'
+    _order = 'dimension_order, dimension_key, id'
 
     engagement_plan_id = fields.Many2one(
         'lead.engagement.plan', string='Engagement Plan', required=True,
         index=True, ondelete='restrict', readonly=True)
     dimension_key = fields.Char(string='Canonical Dimension', readonly=True)
+    dimension_label = fields.Char(string='Dimension Label', readonly=True)
+    dimension_order = fields.Integer(string='Canonical Position', readonly=True)
+    framework_keys = fields.Json(string='Framework Membership', readonly=True)
     status = fields.Selection(STATUS_SELECTION, tracking=True)
     summary = fields.Text(string='Current Distillate', tracking=True)
     structured_value = fields.Text(string='Structured Value')

@@ -7,13 +7,7 @@
         <field name="arch" type="xml">
             <page name="evie" position="after">
                 <page string="Engagement" name="evie_engagement">
-                    <field name="engagement_plan_ids" mode="list">
-                        <list>
-                            <field name="current_intention"/>
-                            <field name="status"/>
-                            <field name="last_consolidated_at"/>
-                        </list>
-                    </field>
+                    <field name="engagement_plan_ids" widget="evie_engagement_overview"/>
                 </page>
             </page>
         </field>

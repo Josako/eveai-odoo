@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="evie_lead_engagement.EvieEngagementOverview">
+        <div class="o_evie_engagement_overview">
+            <div t-if="state.loading" class="text-muted small py-3 text-center" role="status">
+                <i class="fa fa-circle-o-notch fa-spin me-2" aria-hidden="true"/>
+                Loading customer knowledge…
+            </div>
+            <div t-if="state.error" class="alert alert-warning" role="alert">
+                <div t-esc="state.error"/>
+                <button type="button" class="btn btn-sm btn-outline-secondary mt-2" t-on-click="() => this.load()">
+                    Retry
+                </button>
+            </div>
+
+            <t t-if="!state.loading and state.plan">
+                <section class="o_evie_engagement_overview__intention" aria-label="Current intention">
+                    <h3>Current intention</h3>
+                    <p t-if="state.plan.current_intention" t-esc="state.plan.current_intention"/>
+                    <p t-else="" class="text-muted">No commercial intention has been recorded yet.</p>
+                    <p t-if="state.plan.intention_context" class="text-muted small mb-0" t-esc="state.plan.intention_context"/>
+                </section>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <h3 class="mb-0">Customer knowledge</h3>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Framework filter">
+                        <button t-foreach="filters" t-as="filter" t-key="filter.key" type="button"
+                                class="btn btn-outline-secondary o_evie_engagement_overview__filter"
+                                t-att-class="{'o_evie_engagement_overview__filter--active': state.selectedFilter === filter.key}"
+                                t-att-aria-pressed="state.selectedFilter === filter.key ? 'true' : 'false'"
+                                t-on-click="() => this.selectFilter(filter.key)">
+                            <t t-esc="filter.label"/>
+                        </button>
+                    </div>
+                </div>
+
+                <p t-if="!state.items.length" class="text-muted small" role="status">
+                    No customer knowledge yet. Complete an interaction or run consolidation to populate these dimensions.
+                </p>
+                <p t-elif="!visibleItems.length" class="text-muted small" role="status">
+                    No dimensions belong to this framework.
+                </p>
+                <div t-else="" class="o_evie_engagement_overview__grid">
+                    <button t-foreach="visibleItems" t-as="item" t-key="item.id" type="button"
+                            class="o_evie_engagement_overview__tile"
+                            t-att-class="'o_evie_engagement_overview__tile--' + this.statusFor(item).tone"
+                            t-att-aria-label="this.tileLabel(item)"
+                            t-on-click="() => this.openKnowledge(item)">
+                        <span class="o_evie_engagement_overview__label" t-esc="this.labelFor(item)"/>
+                        <span class="o_evie_engagement_overview__status">
+                            <i class="fa" t-att-class="this.statusFor(item).icon" role="img"
+                               t-att-aria-label="this.statusFor(item).label + '. ' + this.statusFor(item).explanation"
+                               t-att-title="this.statusFor(item).label + ' — ' + this.statusFor(item).explanation"/>
+                            <span class="o_evie_engagement_overview__tooltip" aria-hidden="true">
+                                <strong t-esc="this.statusFor(item).label"/>
+                                <span t-esc="this.statusFor(item).explanation"/>
+                            </span>
+                        </span>
+                    </button>
+                </div>
+            </t>
+            <p t-if="!state.loading and !state.plan and !state.error" class="text-muted small" role="status">
+                No engagement plan yet. Customer knowledge appears after the first consolidation.
+            </p>
+        </div>
+    </t>
+</templates>

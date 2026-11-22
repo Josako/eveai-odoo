@@ -9,6 +9,9 @@
                     <group name="knowledge" string="Canonical Knowledge">
                         <field name="engagement_plan_id"/>
                         <field name="dimension_key"/>
+                        <field name="dimension_label"/>
+                        <field name="dimension_order"/>
+                        <field name="framework_keys"/>
                         <field name="status"/>
                         <field name="summary"/>
                         <field name="structured_value"/>
