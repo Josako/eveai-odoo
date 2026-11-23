@@ -75,6 +75,21 @@ class MarketingInitiativeChannel(models.Model):
         self.ensure_one()
         return self.action_evie_open('capture_list', self.capsule_id)
 
+    def action_preview_capture_form(self):
+        """Open the linked capture form (readable preview) in a dialog."""
+        self.ensure_one()
+        if not self.capture_form_id:
+            return False
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.capture_form_id.display_name,
+            'res_model': 'marketing.capture.form',
+            'res_id': self.capture_form_id.id,
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'dialog_size': 'extra-large'},
+        }
+
     # --- Materialised native UTM record (out, adopt-or-create) ---
     source_id = fields.Many2one('utm.source', string='Source', readonly=True)
 

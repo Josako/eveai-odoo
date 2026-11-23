@@ -39,7 +39,15 @@
                             <field name="channel_type_other"
                                    invisible="channel_type != 'Other'"/>
                             <field name="initiative_id"/>
-                            <field name="capture_form_id"/>
+                            <label for="capture_form_id" string="Capture Form"/>
+                            <div class="o_row">
+                                <field name="capture_form_id" nolabel="1"/>
+                                <button name="action_preview_capture_form" type="object"
+                                        string="Preview" class="btn btn-link"
+                                        icon="fa-eye"
+                                        invisible="not capture_form_id"
+                                        title="Preview this capture form"/>
+                            </div>
                             <field name="lead_salesperson_id"/>
                         </group>
                         <group string="Capture Automation">

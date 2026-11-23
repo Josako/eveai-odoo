@@ -21,6 +21,10 @@
                             <div class="o_evie_meeting__subtitle">
                                 <span t-esc="activity.type_name"/>
                                 <span t-if="when"> · <t t-esc="when"/></span>
+                                <span t-if="activity.capsule_id" class="o_evie_meeting__evie-id"
+                                      t-att-title="'Evie ID ' + activity.capsule_id">
+                                     · Evie ID <t t-esc="activity.capsule_id"/>
+                                </span>
                                 <span t-attf-class="badge rounded-pill ms-2 {{ stateBadge.className }}" t-esc="stateBadge.label"/>
                             </div>
                         </div>
@@ -67,6 +71,10 @@
                                 <i class="fa fa-info-circle" aria-hidden="true"/> Details
                             </h3>
                             <dl class="o_evie_meeting__facts">
+                                <t t-if="activity.capsule_id">
+                                    <dt>Evie ID</dt>
+                                    <dd class="o_evie_meeting__evie-id" t-esc="activity.capsule_id"/>
+                                </t>
                                 <t t-if="when">
                                     <dt>When</dt>
                                     <dd t-esc="when"/>
@@ -274,10 +282,16 @@
                             <!-- The plan's objectives -->
                             <t t-if="state.plan">
                                 <div t-if="!state.plan.objectives.length" class="o_evie_meeting__label">
-                                    No objectives yet — add one ad-hoc.
+                                    Plan is empty — click <strong>Ad-hoc</strong> above to add your first objective
+                                    (templates only appear once the Evie library is filled).
                                 </div>
                                 <div t-foreach="state.plan.objectives" t-as="objective" t-key="objective.id"
-                                     class="o_evie_meeting__objective">
+                                     t-attf-class="o_evie_meeting__objective {{ state.expandedObjectiveId === objective.id ? 'o_evie_meeting__objective--expanded' : '' }}"
+                                     role="button"
+                                     tabindex="0"
+                                     title="Click to enlarge"
+                                     t-on-click="(ev) => this.onObjectiveClick(objective, ev)"
+                                     t-on-keydown="(ev) => this.onObjectiveKeydown(objective, ev)">
                                     <div class="o_evie_meeting__objective-head">
                                         <span class="flex-grow-1 fw-bold" t-esc="objective.name"/>
                                         <span class="badge rounded-pill text-bg-secondary"
@@ -291,26 +305,27 @@
                                                 class="btn btn-sm btn-link p-0 ms-1"
                                                 title="Move objective up"
                                                 t-att-aria-label="`Move ${objective.name} up`"
-                                                t-on-click="() => this.moveObjective(objective, objective_index, -1)">
+                                                t-on-click.stop="() => this.moveObjective(objective, objective_index, -1)">
                                             <i class="fa fa-chevron-up" aria-hidden="true"/>
                                         </button>
                                         <button t-if="activity.can_write and objective_index &lt; state.plan.objectives.length - 1" type="button"
                                                 class="btn btn-sm btn-link p-0 ms-1"
                                                 title="Move objective down"
                                                 t-att-aria-label="`Move ${objective.name} down`"
-                                                t-on-click="() => this.moveObjective(objective, objective_index, 1)">
+                                                t-on-click.stop="() => this.moveObjective(objective, objective_index, 1)">
                                             <i class="fa fa-chevron-down" aria-hidden="true"/>
                                         </button>
                                         <button t-if="activity.can_write" type="button"
                                                 class="btn btn-sm btn-link text-danger p-0 ms-1"
                                                 title="Remove from the plan"
-                                                t-on-click="() => this.removeObjective(objective)">
+                                                t-on-click.stop="() => this.removeObjective(objective)">
                                             <i class="fa fa-times" aria-hidden="true"/>
                                         </button>
                                     </div>
                                     <div class="o_evie_meeting__objective-intent" t-esc="objective.intent"/>
                                     <details t-if="objective.guiding_questions or objective.case_questions"
-                                             class="o_evie_meeting__objective-questions">
+                                             class="o_evie_meeting__objective-questions"
+                                             t-on-click.stop="() => {}">
                                         <summary>Questions</summary>
                                         <div t-if="objective.case_questions">
                                             <div class="o_evie_meeting__label">For this meeting (preparation agent)</div>
@@ -321,7 +336,7 @@
                                             <div class="o_evie_meeting__prewrap" t-esc="objective.guiding_questions"/>
                                         </div>
                                     </details>
-                                    <div class="o_evie_meeting__objective-note">
+                                    <div class="o_evie_meeting__objective-note" t-on-click.stop="() => {}">
                                         <textarea class="form-control form-control-sm" rows="1"
                                                   placeholder="Note for this objective…"
                                                   t-att-readonly="!activity.can_write"
@@ -781,6 +796,57 @@
                         </section>
                     </div>
                 </div>
+
+                <!-- Enlarged objective overlay (fixed over the whole window) -->
+                <t t-if="expandedObjective">
+                    <div class="o_evie_meeting__objective-overlay"
+                         role="dialog"
+                         aria-modal="true"
+                         t-att-aria-label="expandedObjective.name"
+                         t-on-click="closeExpandedObjective">
+                        <div class="o_evie_meeting__objective-zoom"
+                             t-on-click.stop="() => {}">
+                            <div class="o_evie_meeting__objective-zoom-head">
+                                <h4 class="o_evie_meeting__objective-zoom-title mb-0"
+                                    t-esc="expandedObjective.name"/>
+                                <button type="button" class="btn btn-sm btn-link"
+                                        title="Close"
+                                        aria-label="Close enlarged objective"
+                                        t-on-click="closeExpandedObjective">
+                                    <i class="fa fa-times" aria-hidden="true"/>
+                                </button>
+                            </div>
+                            <div class="o_evie_meeting__objective-zoom-badges">
+                                <span class="badge rounded-pill text-bg-secondary"
+                                      t-esc="objectiveTypeLabels[expandedObjective.objective_type] || expandedObjective.objective_type"/>
+                                <span t-attf-class="badge rounded-pill {{ priorityBadgeClass(expandedObjective.priority) }}"
+                                      t-esc="expandedObjective.priority"/>
+                                <span class="badge rounded-pill text-bg-light"
+                                      t-esc="originLabels[expandedObjective.origin] || expandedObjective.origin"/>
+                            </div>
+                            <dl class="o_evie_meeting__objective-zoom-facts">
+                                <dt>Intent</dt>
+                                <dd class="o_evie_meeting__prewrap" t-esc="expandedObjective.intent"/>
+                                <t t-if="expandedObjective.success_criterion">
+                                    <dt>Success criterion</dt>
+                                    <dd class="o_evie_meeting__prewrap" t-esc="expandedObjective.success_criterion"/>
+                                </t>
+                                <t t-if="expandedObjective.case_questions">
+                                    <dt>For this meeting</dt>
+                                    <dd class="o_evie_meeting__prewrap" t-esc="expandedObjective.case_questions"/>
+                                </t>
+                                <t t-if="expandedObjective.guiding_questions">
+                                    <dt>Guiding questions</dt>
+                                    <dd class="o_evie_meeting__prewrap" t-esc="expandedObjective.guiding_questions"/>
+                                </t>
+                                <t t-if="repNoteValue(expandedObjective)">
+                                    <dt>Your note</dt>
+                                    <dd class="o_evie_meeting__prewrap" t-esc="repNoteValue(expandedObjective)"/>
+                                </t>
+                            </dl>
+                        </div>
+                    </div>
+                </t>
             </t>
         </div>
     </t>

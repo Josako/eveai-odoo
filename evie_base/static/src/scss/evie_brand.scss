@@ -261,6 +261,96 @@ $o-evie-lilac: #9c8ae1;
         font-weight: 700;
         color: $o-evie-purple;
     }
+
+    // Capture form JSON: Actions-style pill toggle; wide block (normal font).
+    .o_cell:has(.o_evie_form_json),
+    .o_wrap_field:has(.o_evie_form_json),
+    .o_wrap_input:has(.o_evie_form_json),
+    .o_field_widget:has(.o_evie_form_json) {
+        grid-column: 1 / -1;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .o_evie_form_json {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        margin: 0.25rem 0 0;
+        box-sizing: border-box;
+
+        .o_evie_form_json__toggle {
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            height: 2rem;
+            padding: 0 0.7rem;
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            border-radius: 999px;
+            background: #fff;
+            color: #1e293b;
+            font-size: 0.8rem;
+            font-weight: 600;
+            list-style: none;
+            transition: border-color 0.15s, background-color 0.15s;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+
+            .fa {
+                font-size: 0.85rem;
+                color: #64748b;
+            }
+
+            &:hover {
+                border-color: rgba(15, 23, 42, 0.24);
+                background: #f8fafc;
+            }
+        }
+
+        &[open] > .o_evie_form_json__toggle {
+            border-color: rgba(15, 23, 42, 0.24);
+            background: #f8fafc;
+
+            .o_evie_form_json__chevron {
+                transform: rotate(180deg);
+            }
+        }
+
+        .o_evie_form_json__chevron {
+            font-size: 0.7rem !important;
+            transition: transform 0.15s;
+        }
+
+        .o_evie_form_json__pre {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            margin: 0.75rem 0 0.5rem;
+            padding: 0.85rem 1rem;
+            min-height: 14rem;
+            max-height: 70vh;
+            overflow: auto;
+            border: 1px solid $border-color;
+            border-radius: $border-radius-lg;
+            background: $gray-100;
+            color: $body-color;
+            font-family: $font-family-monospace;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            white-space: pre;
+            tab-size: 2;
+        }
+
+        .o_evie_form_json__hint {
+            margin: 0;
+            font-size: 0.8rem;
+            color: $text-muted;
+        }
+    }
 }
 
 // Form field host: without this the widget sits in a half-width grid cell

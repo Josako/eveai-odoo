@@ -208,6 +208,7 @@ export class MeetingWindow extends Component {
             planPollCount: 0,
             objectiveForm: null, // {label, objective_type, intent, success_criterion}
             objectiveError: "",
+            expandedObjectiveId: null, // click-to-enlarge overlay
             repNotes: {}, // objective id -> edited note (until saved)
             repNoteStatus: {}, // objective id -> "saving" | "error" | ""
             liveDraft: "",
@@ -288,6 +289,11 @@ export class MeetingWindow extends Component {
         useExternalListener(document, "visibilitychange", () => {
             if (!document.hidden && this.hasPendingTranscripts()) {
                 void this.refreshRecordings();
+            }
+        });
+        useExternalListener(document, "keydown", (ev) => {
+            if (ev.key === "Escape" && this.state.expandedObjectiveId) {
+                this.closeExpandedObjective();
             }
         });
     }
@@ -482,7 +488,10 @@ export class MeetingWindow extends Component {
         this.state.planTemplates = payload.templates || [];
         this.state.standaloneObjectives = payload.standalone_objectives || [];
         if (this.state.plan) {
+            // baseline -1 = waiting for any plan (Start empty); N = wait for
+            // more objectives than N (template/library compose).
             if (this.state.planComposeBaseline === null
+                    || this.state.planComposeBaseline < 0
                     || this.state.plan.objectives.length > this.state.planComposeBaseline) {
                 this.state.planComposing = false;
                 this.state.planComposeBaseline = null;
@@ -551,13 +560,32 @@ export class MeetingWindow extends Component {
         this.state.planPickerOpen = false;
         this.state.planComposing = true;
         this.state.planPollCount = 0;
-        this.state.planComposeBaseline = this.state.plan?.objectives.length ?? null;
+        const selectedTemplates = [...this.state.selectedTemplateIds];
+        const selectedObjectives = [...this.state.selectedObjectiveIds];
+        const addingSources = selectedTemplates.length || selectedObjectives.length;
+        // Start empty: wait for the plan mirror only. With sources: wait until
+        // objective count grows past the baseline.
+        this.state.planComposeBaseline = addingSources
+            ? (this.state.plan?.objectives.length ?? 0)
+            : -1;
         try {
             await this.orm.call(MODEL, "evie_meeting_compose_plan", [
                 [this.activityId],
-                this.state.selectedTemplateIds,
-                this.state.selectedObjectiveIds,
+                selectedTemplates,
+                selectedObjectives,
             ]);
+            if (!addingSources) {
+                // Empty compose creates a plan with zero objectives — poll once
+                // for the mirror, then stop (do not wait for objectives to appear).
+                await this.refreshPlan();
+                if (this.state.plan) {
+                    this.state.planComposing = false;
+                    this.state.planComposeBaseline = null;
+                } else {
+                    this.schedulePlanPoll();
+                }
+                return;
+            }
             this.schedulePlanPoll();
         } catch (error) {
             this.state.planComposing = false;
@@ -620,12 +648,44 @@ export class MeetingWindow extends Component {
 
     async removeObjective(objective) {
         try {
+            if (this.state.expandedObjectiveId === objective.id) {
+                this.closeExpandedObjective();
+            }
             await this.orm.call("meeting.objective", "action_archive", [[objective.id]]);
             delete this.state.repNotes[objective.id];
             await this.refreshPlan();
         } catch (error) {
             this.notification.add(errorMessage(error), { type: "danger" });
         }
+    }
+
+    get expandedObjective() {
+        const id = this.state.expandedObjectiveId;
+        if (!id || !this.state.plan?.objectives) {
+            return null;
+        }
+        return this.state.plan.objectives.find((o) => o.id === id) || null;
+    }
+
+    onObjectiveClick(objective, ev) {
+        // Interactive children already stop propagation; a second click on
+        // the same card closes the overlay.
+        if (this.state.expandedObjectiveId === objective.id) {
+            this.closeExpandedObjective();
+            return;
+        }
+        this.state.expandedObjectiveId = objective.id;
+    }
+
+    onObjectiveKeydown(objective, ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            this.onObjectiveClick(objective, ev);
+        }
+    }
+
+    closeExpandedObjective() {
+        this.state.expandedObjectiveId = null;
     }
 
     repNoteValue(objective) {

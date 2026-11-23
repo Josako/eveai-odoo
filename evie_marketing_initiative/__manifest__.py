@@ -1,6 +1,6 @@
 {
     'name': 'Evie Marketing Initiative',
-    'version': '19.0.1.11.0',
+    'version': '19.0.1.12.4',
     'category': 'Marketing',
     'summary': 'Mirror models for Evie marketing initiatives, channels, capture forms and captures',
     'description': """
@@ -70,6 +70,10 @@ models.
   state lanes — Draft, Planned, Active, Completed, Archived — in
   lifecycle order, including empty lanes (``group_expand`` on the
   selection, the ``x_evie_phase`` precedent in evie_crm)
+* Channels from the initiative (1.12.0): New Channel on the Channels tab
+  opens a form with ``initiative_id`` pre-filled; capture form field has
+  a Preview dialog. Capture form mirror keeps the raw JSON collapsed by
+  default (Show / Hide form definition).
 
 The sync itself (field mappings, per-field ownership, UTM
 materialisation, reconciliation) lives Evie-side in the ODOO_CRM

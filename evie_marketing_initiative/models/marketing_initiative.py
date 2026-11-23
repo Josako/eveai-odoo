@@ -117,6 +117,20 @@ class MarketingInitiative(models.Model):
         self.ensure_one()
         return self.action_evie_open('capture_list', self.capsule_id)
 
+    def action_create_channel(self):
+        """Open a new channel form linked to this initiative."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'New Channel',
+            'res_model': 'marketing.initiative.channel',
+            'view_mode': 'form',
+            'target': 'current',
+            'context': {
+                'default_initiative_id': self.id,
+            },
+        }
+
     @api.depends('cost_ids.amount')
     def _compute_actual_cost(self):
         for initiative in self:

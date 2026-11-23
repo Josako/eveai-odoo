@@ -85,6 +85,8 @@ class MailActivity(models.Model):
             'res_model': self.res_model,
             'res_id': self.res_id,
             'res_name': self.res_name or '',
+            # Evie capsule id (string so the UI can show it even when unset).
+            'capsule_id': self.x_evie_capsule_id or '',
             'event': False,
             'lead': False,
         }

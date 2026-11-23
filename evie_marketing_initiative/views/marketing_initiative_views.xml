@@ -95,14 +95,42 @@
                             </field>
                         </page>
                         <page string="Channels" name="channels">
-                            <!-- Explicit inline columns (odoo-capture-card-view,
-                                 design D4): without an inline arch the mobile
-                                 client falls back to display-name-only rows. -->
-                            <field name="channel_ids" nolabel="1">
+                            <!-- Create linked to this initiative; inline list
+                                 columns so mobile never shows name-only rows. -->
+                            <div class="mb-2">
+                                <button name="action_create_channel" type="object"
+                                        string="New Channel" class="btn-primary"
+                                        invisible="not id"
+                                        title="Create a channel linked to this initiative"/>
+                            </div>
+                            <field name="channel_ids" nolabel="1"
+                                   context="{'default_initiative_id': id}">
                                 <list>
                                     <field name="name"/>
                                     <field name="channel_type"/>
+                                    <field name="capture_form_id" optional="show"/>
+                                    <field name="sync_state" widget="badge" optional="hide"/>
                                 </list>
+                                <form>
+                                    <group>
+                                        <field name="name"/>
+                                        <field name="channel_type"/>
+                                        <field name="channel_type_other"
+                                               invisible="channel_type != 'Other'"/>
+                                        <field name="initiative_id" readonly="1"/>
+                                        <label for="capture_form_id" string="Capture Form"/>
+                                        <div class="o_row">
+                                            <field name="capture_form_id" nolabel="1"/>
+                                            <button name="action_preview_capture_form"
+                                                    type="object" string="Preview"
+                                                    class="btn btn-link"
+                                                    icon="fa-eye"
+                                                    invisible="not capture_form_id"
+                                                    title="Preview this capture form"/>
+                                        </div>
+                                        <field name="lead_salesperson_id"/>
+                                    </group>
+                                </form>
                             </field>
                         </page>
                         <page string="Captures" name="captures">
