@@ -95,6 +95,10 @@ EXPECTED_FIELDS = {
         'mail.mail': [
             'x_evie_delivery_key',
         ],
+        # Outbound interaction chatter projection (evie_crm 19.0.1.42.0)
+        'mail.message': [
+            'x_evie_capsule_id',
+        ],
     },
     # crm.lead extension (evie_marketing_initiative 19.0.1.0.0,
     # odoo-marketing-adapter)

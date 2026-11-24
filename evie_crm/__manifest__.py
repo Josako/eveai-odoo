@@ -1,6 +1,6 @@
 {
     'name': 'Evie CRM',
-    'version': '19.0.1.41.0',
+    'version': '19.0.1.42.0',
     'category': 'Sales/CRM',
     'summary': 'Evie (Ask Eve AI) CRM integration: phase mapping, anchor fields and automation',
     'description': """
@@ -8,6 +8,9 @@ Evie CRM
 ========
 
 Everything Evie adds to Odoo CRM:
+
+* Interaction chatter notes (19.0.1.42.0): unique ``x_evie_capsule_id`` on
+  ``mail.message`` for idempotent, Evie-owned internal interaction notes.
 
 * ``x_evie_`` fields on ``crm.lead`` (capsule link, Evie phase anchor, last sync)
   with chatter tracking, rendered as branded "open in Evie" links via the
