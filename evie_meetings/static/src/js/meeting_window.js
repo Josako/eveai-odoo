@@ -208,7 +208,11 @@ export class MeetingWindow extends Component {
             planPollCount: 0,
             objectiveForm: null, // {label, objective_type, intent, success_criterion}
             objectiveError: "",
-            expandedObjectiveId: null, // click-to-enlarge overlay
+            expandedObjectiveId: null, // anchored popup for one objective
+            objectiveDraft: null, // fields shown / edited in the popup
+            objectiveDraftSaving: false,
+            objectiveDraftError: "",
+            objectivePopupStyle: null, // { top, left, width, maxHeight } for fixed tracking
             repNotes: {}, // objective id -> edited note (until saved)
             repNoteStatus: {}, // objective id -> "saving" | "error" | ""
             liveDraft: "",
@@ -234,6 +238,9 @@ export class MeetingWindow extends Component {
         this.liveInput = useRef("liveNoteInput");
         this.transcriptList = useRef("transcriptList");
         this.segmentEditor = useRef("segmentEditor");
+        this.rootRef = useRef("root");
+        this._objectivePopupAnchor = null;
+        this._onObjectivePopupScroll = () => this._syncObjectivePopupPosition();
         this.speechUrls = new Map();
         this.speechAudio = null;
         this.speechToken = 0;
@@ -254,6 +261,7 @@ export class MeetingWindow extends Component {
         onWillUnmount(() => {
             this._evieRefreshUnsubscribe?.();
             this._evieRefreshUnsubscribe = null;
+            this.rootRef.el?.removeEventListener("scroll", this._onObjectivePopupScroll, true);
             browser.clearTimeout(this.pollTimer);
             browser.clearTimeout(this.notesTimer);
             browser.clearTimeout(this.planPollTimer);
@@ -281,6 +289,25 @@ export class MeetingWindow extends Component {
             },
             () => [this.liveNotesActive]
         );
+        useEffect(
+            (expandedId) => {
+                const root = this.rootRef.el;
+                if (!root) {
+                    return;
+                }
+                if (expandedId !== null && expandedId !== undefined) {
+                    root.addEventListener("scroll", this._onObjectivePopupScroll, true);
+                    // Wait a frame so the row is painted before measuring.
+                    browser.requestAnimationFrame(() => this._syncObjectivePopupPosition());
+                } else {
+                    root.removeEventListener("scroll", this._onObjectivePopupScroll, true);
+                }
+                return () => {
+                    root.removeEventListener("scroll", this._onObjectivePopupScroll, true);
+                };
+            },
+            () => [this.state.expandedObjectiveId]
+        );
         useExternalListener(window, "focus", () => {
             if (this.hasPendingTranscripts()) {
                 void this.refreshRecordings();
@@ -291,9 +318,11 @@ export class MeetingWindow extends Component {
                 void this.refreshRecordings();
             }
         });
+        useExternalListener(window, "resize", () => this._syncObjectivePopupPosition());
+        useExternalListener(window, "scroll", () => this._syncObjectivePopupPosition(), { capture: true });
         useExternalListener(document, "keydown", (ev) => {
             if (ev.key === "Escape" && this.state.expandedObjectiveId) {
-                this.closeExpandedObjective();
+                void this.closeExpandedObjective();
             }
         });
     }
@@ -648,7 +677,7 @@ export class MeetingWindow extends Component {
 
     async removeObjective(objective) {
         try {
-            if (this.state.expandedObjectiveId === objective.id) {
+            if (this.isObjectiveExpanded(objective)) {
                 this.closeExpandedObjective();
             }
             await this.orm.call("meeting.objective", "action_archive", [[objective.id]]);
@@ -661,31 +690,214 @@ export class MeetingWindow extends Component {
 
     get expandedObjective() {
         const id = this.state.expandedObjectiveId;
-        if (!id || !this.state.plan?.objectives) {
+        if (id === null || id === undefined || !this.state.plan?.objectives) {
             return null;
         }
-        return this.state.plan.objectives.find((o) => o.id === id) || null;
+        return (
+            this.state.plan.objectives.find((o) => String(o.id) === String(id))
+            || null
+        );
     }
 
-    onObjectiveClick(objective, ev) {
-        // Interactive children already stop propagation; a second click on
-        // the same card closes the overlay.
-        if (this.state.expandedObjectiveId === objective.id) {
-            this.closeExpandedObjective();
+    isObjectiveExpanded(objective) {
+        return (
+            objective
+            && this.state.expandedObjectiveId !== null
+            && String(this.state.expandedObjectiveId) === String(objective.id)
+        );
+    }
+
+    get objectivePopupStyleCss() {
+        const style = this.state.objectivePopupStyle;
+        if (!style) {
+            return "visibility: hidden;";
+        }
+        return (
+            `top: ${style.top}; left: ${style.left}; width: ${style.width}; `
+            + `max-height: ${style.maxHeight};`
+        );
+    }
+
+    _findObjectiveAnchor(objectiveId) {
+        const root = this.rootRef.el;
+        if (!root || objectiveId === null || objectiveId === undefined) {
+            return null;
+        }
+        return root.querySelector(
+            `.o_evie_meeting__objective[data-objective-id="${objectiveId}"]`
+        );
+    }
+
+    _syncObjectivePopupPosition() {
+        if (!this.state.expandedObjectiveId) {
             return;
         }
-        this.state.expandedObjectiveId = objective.id;
-    }
-
-    onObjectiveKeydown(objective, ev) {
-        if (ev.key === "Enter" || ev.key === " ") {
-            ev.preventDefault();
-            this.onObjectiveClick(objective, ev);
+        const anchor =
+            (this._objectivePopupAnchor?.isConnected && this._objectivePopupAnchor)
+            || this._findObjectiveAnchor(this.state.expandedObjectiveId);
+        if (!anchor) {
+            return;
+        }
+        this._objectivePopupAnchor = anchor;
+        const rect = anchor.getBoundingClientRect();
+        const margin = 12;
+        const maxHeight = Math.min(544, Math.max(240, window.innerHeight - margin * 2));
+        // Follow the row, but clamp so the popup stays on screen while you scroll.
+        const top = Math.min(
+            Math.max(rect.top, margin),
+            Math.max(margin, window.innerHeight - maxHeight - margin),
+        );
+        const width = Math.max(280, rect.width);
+        const left = Math.min(
+            Math.max(rect.left, margin),
+            Math.max(margin, window.innerWidth - width - margin),
+        );
+        const next = {
+            top: `${Math.round(top)}px`,
+            left: `${Math.round(left)}px`,
+            width: `${Math.round(width)}px`,
+            maxHeight: `${Math.round(maxHeight)}px`,
+        };
+        const prev = this.state.objectivePopupStyle;
+        if (
+            !prev
+            || prev.top !== next.top
+            || prev.left !== next.left
+            || prev.width !== next.width
+            || prev.maxHeight !== next.maxHeight
+        ) {
+            this.state.objectivePopupStyle = next;
         }
     }
 
-    closeExpandedObjective() {
+    _asObjectiveText(value) {
+        if (Array.isArray(value)) {
+            return value.filter(Boolean).join("\n");
+        }
+        return value || "";
+    }
+
+    _objectiveDraftFrom(objective) {
+        return {
+            name: objective.name || "",
+            objective_type: objective.objective_type || "INFORMATION",
+            priority: objective.priority || "MEDIUM",
+            intent: objective.intent || "",
+            success_criterion: objective.success_criterion || "",
+            guiding_questions: this._asObjectiveText(objective.guiding_questions),
+            context_note: objective.context_note || "",
+            rep_note: this.repNoteValue(objective),
+        };
+    }
+
+    async toggleObjectivePopup(objective, ev) {
+        if (!objective) {
+            return;
+        }
+        if (this.isObjectiveExpanded(objective)) {
+            await this.closeExpandedObjective();
+            return;
+        }
+        const prevObjective = this.expandedObjective;
+        const prevDraft = this.state.objectiveDraft
+            ? { ...this.state.objectiveDraft }
+            : null;
+
+        this._objectivePopupAnchor =
+            ev?.currentTarget?.closest?.(".o_evie_meeting__objective")
+            || this._findObjectiveAnchor(objective.id);
+        this.state.objectiveDraft = this._objectiveDraftFrom(objective);
+        this.state.expandedObjectiveId = objective.id;
+        this.state.objectiveDraftError = "";
+        this._syncObjectivePopupPosition();
+
+        if (prevObjective && prevDraft) {
+            await this._persistObjectiveDraft(prevObjective, prevDraft, {
+                reportErrorOnDraft: false,
+            });
+        }
+    }
+
+    async closeExpandedObjective() {
+        if (this.state.objectiveDraft && this.state.expandedObjectiveId) {
+            await this.saveObjectiveDraft();
+        }
         this.state.expandedObjectiveId = null;
+        this.state.objectiveDraft = null;
+        this.state.objectiveDraftError = "";
+        this.state.objectivePopupStyle = null;
+        this._objectivePopupAnchor = null;
+    }
+
+    objectiveDraftDirty(objective, draft) {
+        if (!objective || !draft) {
+            return false;
+        }
+        const baseline = this._objectiveDraftFrom(objective);
+        return (
+            draft.name !== baseline.name
+            || draft.objective_type !== baseline.objective_type
+            || draft.priority !== baseline.priority
+            || draft.intent !== baseline.intent
+            || draft.success_criterion !== baseline.success_criterion
+            || draft.guiding_questions !== baseline.guiding_questions
+            || draft.context_note !== baseline.context_note
+            || draft.rep_note !== baseline.rep_note
+        );
+    }
+
+    async _persistObjectiveDraft(objective, draft, { reportErrorOnDraft = true } = {}) {
+        if (!objective || !draft || !this.state.activity?.can_write) {
+            return false;
+        }
+        if (!this.objectiveDraftDirty(objective, draft)) {
+            return true;
+        }
+        if (!draft.name.trim() || !draft.intent.trim() || !draft.success_criterion.trim()) {
+            if (reportErrorOnDraft) {
+                this.state.objectiveDraftError = _t(
+                    "Label, intent and success criterion are required."
+                );
+            }
+            return false;
+        }
+        this.state.objectiveDraftSaving = true;
+        if (reportErrorOnDraft) {
+            this.state.objectiveDraftError = "";
+        }
+        const vals = {
+            name: draft.name.trim(),
+            objective_type: draft.objective_type,
+            priority: draft.priority,
+            intent: draft.intent.trim(),
+            success_criterion: draft.success_criterion.trim(),
+            guiding_questions: draft.guiding_questions,
+            context_note: draft.context_note,
+            rep_note: draft.rep_note,
+        };
+        try {
+            await this.orm.write("meeting.objective", [objective.id], vals);
+            Object.assign(objective, vals);
+            this.state.repNotes[objective.id] = vals.rep_note;
+            this.state.repNoteStatus[objective.id] = "";
+            return true;
+        } catch (error) {
+            if (reportErrorOnDraft) {
+                this.state.objectiveDraftError = errorMessage(error);
+            }
+            this.notification.add(errorMessage(error), { type: "danger" });
+            return false;
+        } finally {
+            this.state.objectiveDraftSaving = false;
+        }
+    }
+
+    async saveObjectiveDraft() {
+        return this._persistObjectiveDraft(
+            this.expandedObjective,
+            this.state.objectiveDraft,
+            { reportErrorOnDraft: true },
+        );
     }
 
     repNoteValue(objective) {
@@ -696,6 +908,9 @@ export class MeetingWindow extends Component {
 
     onRepNoteInput(objective, ev) {
         this.state.repNotes[objective.id] = ev.target.value;
+        if (this.isObjectiveExpanded(objective) && this.state.objectiveDraft) {
+            this.state.objectiveDraft.rep_note = ev.target.value;
+        }
     }
 
     async saveRepNote(objective) {
@@ -708,6 +923,9 @@ export class MeetingWindow extends Component {
             await this.orm.write("meeting.objective", [objective.id], { rep_note: value });
             this.state.repNoteStatus[objective.id] = "";
             objective.rep_note = value;
+            if (this.isObjectiveExpanded(objective) && this.state.objectiveDraft) {
+                this.state.objectiveDraft.rep_note = value;
+            }
         } catch (error) {
             this.state.repNoteStatus[objective.id] = "error";
             this.notification.add(errorMessage(error), { type: "danger" });
@@ -720,6 +938,14 @@ export class MeetingWindow extends Component {
             COMMITMENT: _t("Commitment"),
             PERCEPTION: _t("Perception"),
             RELATIONSHIP: _t("Relationship"),
+        };
+    }
+
+    get priorityLabels() {
+        return {
+            HIGH: _t("High"),
+            MEDIUM: _t("Medium"),
+            LOW: _t("Low"),
         };
     }
 

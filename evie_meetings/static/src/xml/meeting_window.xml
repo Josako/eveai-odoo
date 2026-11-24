@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
     <t t-name="evie_meetings.MeetingWindow">
-        <div class="o_action o_evie_meeting h-100 overflow-auto">
+        <div class="o_action o_evie_meeting h-100 overflow-auto" t-ref="root">
             <div t-if="state.loading" class="o_evie_meeting__empty">
                 <i class="fa fa-circle-o-notch fa-spin me-2" aria-hidden="true"/>Loading meeting…
             </div>
@@ -168,76 +168,74 @@
                                                 onSettled.bind="onActionSettled"/>
                         </section>
 
-                        <!-- Meeting plan (add-odoo-meeting-library-sync):
-                             objectives in every phase — added at planning,
-                             annotated in preparation, the guideline live. -->
+                        <!-- Meeting plan: list is a summary; the side drawer holds full editable detail. -->
                         <section class="o_evie_meeting__panel o_evie_meeting__panel--plan">
-                            <h3 class="o_evie_meeting__panel-title d-flex align-items-center">
-                                <span class="flex-grow-1"><i class="fa fa-bullseye" aria-hidden="true"/> Objectives</span>
-                                <t t-if="state.plan">
-                                    <span t-attf-class="badge rounded-pill text-bg-secondary" t-esc="state.plan.status"/>
-                                    <span t-if="state.plan.sync_state !== 'synced'"
-                                          t-attf-class="badge rounded-pill text-bg-warning"
-                                          t-esc="state.plan.sync_state"
-                                          title="Synchronisation state with Evie"/>
-                                </t>
-                                <button t-if="state.plan and state.plan.status !== 'CONFIRMED' and activity.can_write and !state.planComposing"
-                                        type="button" class="btn btn-sm btn-outline-secondary ms-2"
-                                        t-on-click="openPlanPicker">
-                                    <i class="fa fa-clone" aria-hidden="true"/> Templates
-                                </button>
-                                <button t-if="state.plan and activity.can_write and !state.objectiveForm"
-                                        type="button" class="btn btn-sm btn-secondary ms-2"
-                                        t-on-click="() => this.openObjectiveForm()">
-                                    <i class="fa fa-plus" aria-hidden="true"/> Ad-hoc
-                                </button>
-                            </h3>
+                            <div class="o_evie_meeting__plan-toolbar">
+                                <div class="o_evie_meeting__plan-toolbar-title">
+                                    <h3 class="o_evie_meeting__panel-title mb-0">
+                                        <i class="fa fa-bullseye" aria-hidden="true"/> Objectives
+                                    </h3>
+                                    <t t-if="state.plan">
+                                        <span class="o_evie_meeting__plan-meta" t-esc="state.plan.status"/>
+                                        <span t-if="state.plan.sync_state !== 'synced'"
+                                              class="o_evie_meeting__plan-meta o_evie_meeting__plan-meta--warn"
+                                              t-esc="state.plan.sync_state"
+                                              title="Synchronisation state with Evie"/>
+                                    </t>
+                                </div>
+                                <div class="o_evie_meeting__plan-toolbar-actions">
+                                    <button t-if="state.plan and state.plan.status !== 'CONFIRMED' and activity.can_write and !state.planComposing"
+                                            type="button" class="btn btn-sm btn-light"
+                                            t-on-click="openPlanPicker">
+                                        Templates
+                                    </button>
+                                    <button t-if="state.plan and activity.can_write and !state.objectiveForm"
+                                            type="button" class="btn btn-sm btn-primary"
+                                            t-on-click="() => this.openObjectiveForm()">
+                                        Add objective
+                                    </button>
+                                </div>
+                            </div>
 
                             <t t-if="!state.plan and !state.planComposing and !state.planPickerOpen">
-                                <p class="o_evie_meeting__label">No plan yet for this meeting.</p>
-                                <button t-if="activity.can_write" type="button" class="btn btn-sm btn-primary"
-                                        t-on-click="openPlanPicker">
-                                    <i class="fa fa-bullseye me-1" aria-hidden="true"/>Add plan
-                                </button>
+                                <div class="o_evie_meeting__plan-empty">
+                                    <p>No plan yet for this meeting.</p>
+                                    <button t-if="activity.can_write" type="button" class="btn btn-sm btn-primary"
+                                            t-on-click="openPlanPicker">
+                                        Add plan
+                                    </button>
+                                </div>
                             </t>
 
-                            <!-- Multi-source composition for new and existing draft plans -->
                             <t t-if="state.planPickerOpen">
                                 <div class="o_evie_meeting__plan-picker">
-                                    <p class="o_evie_meeting__label">
-                                        Select any number of templates and standalone objectives. Copies are appended to the plan.
+                                    <p class="o_evie_meeting__plan-help">
+                                        Select templates or standalone objectives. Copies are appended to the plan.
                                     </p>
-                                    <div t-if="state.planTemplates.length" class="mb-2">
-                                        <div class="o_evie_meeting__label">Meeting templates</div>
+                                    <div t-if="state.planTemplates.length" class="o_evie_meeting__plan-picker-group">
+                                        <div class="o_evie_meeting__plan-help">Meeting templates</div>
                                         <label t-foreach="state.planTemplates" t-as="template" t-key="template.id"
-                                               class="d-flex align-items-start gap-2 small mb-1">
-                                            <input type="checkbox" class="form-check-input mt-1"
+                                               class="o_evie_meeting__plan-check">
+                                            <input type="checkbox" class="form-check-input"
                                                    t-att-checked="planSourceSelected('template', template.id)"
                                                    t-on-change="() => this.togglePlanSource('template', template.id)"/>
-                                            <span t-esc="template.name" title="template.description"/>
+                                            <span t-esc="template.name"/>
                                         </label>
                                     </div>
-                                    <div t-if="state.standaloneObjectives.length" class="mb-2">
-                                        <div class="o_evie_meeting__label">Standalone objectives</div>
+                                    <div t-if="state.standaloneObjectives.length" class="o_evie_meeting__plan-picker-group">
+                                        <div class="o_evie_meeting__plan-help">Standalone objectives</div>
                                         <label t-foreach="state.standaloneObjectives" t-as="objective" t-key="objective.id"
-                                               class="d-flex align-items-start gap-2 small mb-1">
-                                            <input type="checkbox" class="form-check-input mt-1"
+                                               class="o_evie_meeting__plan-check">
+                                            <input type="checkbox" class="form-check-input"
                                                    t-att-checked="planSourceSelected('objective', objective.id)"
                                                    t-on-change="() => this.togglePlanSource('objective', objective.id)"/>
-                                            <span t-esc="objective.name" title="objective.description"/>
+                                            <span t-esc="objective.name"/>
                                         </label>
                                     </div>
-                                    <div class="d-flex flex-wrap gap-2">
-                                        <button type="button" class="btn btn-sm btn-outline-primary"
-                                                t-on-click="composePlan">
-                                            <i class="fa fa-file-o me-1" aria-hidden="true"/>
+                                    <div class="o_evie_meeting__plan-picker-actions">
+                                        <button type="button" class="btn btn-sm btn-primary" t-on-click="composePlan">
                                             <t t-if="state.plan">Add selected</t>
                                             <t t-else="">Start empty</t>
-                                        </button>
-                                        <button type="button" class="btn btn-sm btn-primary"
-                                                t-if="state.plan and (state.selectedTemplateIds.length or state.selectedObjectiveIds.length)"
-                                                t-on-click="composePlan">
-                                            <i class="fa fa-clone me-1" aria-hidden="true"/>Add selected
                                         </button>
                                         <button type="button" class="btn btn-sm btn-link"
                                                 t-on-click="() => this.state.planPickerOpen = false">Cancel</button>
@@ -245,135 +243,113 @@
                                 </div>
                             </t>
 
-                            <!-- Commercial intention comes before its supporting objectives. -->
                             <t t-if="state.plan">
-                                <div class="o_evie_meeting__objective o_evie_meeting__intention">
-                                    <h4 class="o_evie_meeting__subheading">Commercial intention</h4>
-                                    <p t-if="state.plan.intention" t-esc="state.plan.intention"/>
-                                    <p t-else="" class="o_evie_meeting__label">No commercial intention set.</p>
-                                    <p t-if="state.plan.intention_context" class="o_evie_meeting__label" t-esc="state.plan.intention_context"/>
-                                    <div t-if="state.plan.playbooks.length" class="d-flex flex-wrap gap-1 mb-2">
-                                        <span t-foreach="state.plan.playbooks" t-as="playbook" t-key="playbook.id"
-                                              class="badge rounded-pill text-bg-light" t-esc="playbook.name"/>
-                                    </div>
+                                <div class="o_evie_meeting__intention">
+                                    <div class="o_evie_meeting__intention-label">Commercial intention</div>
+                                    <p t-if="state.plan.intention" class="o_evie_meeting__intention-text"
+                                       t-esc="state.plan.intention"/>
+                                    <p t-else="" class="o_evie_meeting__plan-help">No commercial intention set.</p>
+                                    <p t-if="state.plan.intention_context" class="o_evie_meeting__plan-help"
+                                       t-esc="state.plan.intention_context"/>
                                     <t t-if="activity.can_write and state.plan.status !== 'CONFIRMED'">
-                                        <textarea class="form-control" rows="2"
+                                        <textarea class="form-control o_evie_meeting__intention-input" rows="2"
                                                   aria-label="Edit commercial intention"
                                                   t-model="state.intentionDraft"/>
-                                        <button type="button" class="btn btn-sm btn-outline-primary mt-1"
+                                        <button type="button" class="btn btn-sm btn-light mt-2"
                                                 t-att-disabled="state.intentionStatus === 'saving'"
                                                 t-on-click="saveIntention">
                                             <t t-if="state.intentionStatus === 'saving'">Saving…</t>
                                             <t t-else="">Save intention</t>
                                         </button>
-                                        <span t-if="state.intentionStatus === 'error'" class="text-danger ms-2" t-esc="state.intentionError"/>
+                                        <span t-if="state.intentionStatus === 'error'" class="text-danger ms-2"
+                                              t-esc="state.intentionError"/>
                                     </t>
                                 </div>
                             </t>
 
-                            <!-- Pending: composed objectives are on their way -->
                             <t t-if="state.planComposing">
-                                <p class="o_evie_meeting__label">
+                                <p class="o_evie_meeting__plan-help">
                                     <i class="fa fa-circle-o-notch fa-spin me-1" aria-hidden="true"/>
-                                    Planning the meeting in Evie — new objectives appear here in a moment…
+                                    Planning the meeting in Evie — objectives appear here shortly…
                                 </p>
                             </t>
 
-                            <!-- The plan's objectives -->
                             <t t-if="state.plan">
-                                <div t-if="!state.plan.objectives.length" class="o_evie_meeting__label">
-                                    Plan is empty — click <strong>Ad-hoc</strong> above to add your first objective
-                                    (templates only appear once the Evie library is filled).
-                                </div>
-                                <div t-foreach="state.plan.objectives" t-as="objective" t-key="objective.id"
-                                     t-attf-class="o_evie_meeting__objective {{ state.expandedObjectiveId === objective.id ? 'o_evie_meeting__objective--expanded' : '' }}"
-                                     role="button"
-                                     tabindex="0"
-                                     title="Click to enlarge"
-                                     t-on-click="(ev) => this.onObjectiveClick(objective, ev)"
-                                     t-on-keydown="(ev) => this.onObjectiveKeydown(objective, ev)">
-                                    <div class="o_evie_meeting__objective-head">
-                                        <span class="flex-grow-1 fw-bold" t-esc="objective.name"/>
-                                        <span class="badge rounded-pill text-bg-secondary"
-                                              t-esc="objectiveTypeLabels[objective.objective_type] || objective.objective_type"/>
-                                        <span t-attf-class="badge rounded-pill {{ priorityBadgeClass(objective.priority) }}"
-                                              t-esc="objective.priority"/>
-                                        <span class="badge rounded-pill text-bg-light"
-                                              t-att-title="objective.origin"
-                                              t-esc="originLabels[objective.origin] || objective.origin"/>
-                                        <button t-if="activity.can_write and objective_index > 0" type="button"
-                                                class="btn btn-sm btn-link p-0 ms-1"
-                                                title="Move objective up"
-                                                t-att-aria-label="`Move ${objective.name} up`"
-                                                t-on-click.stop="() => this.moveObjective(objective, objective_index, -1)">
-                                            <i class="fa fa-chevron-up" aria-hidden="true"/>
-                                        </button>
-                                        <button t-if="activity.can_write and objective_index &lt; state.plan.objectives.length - 1" type="button"
-                                                class="btn btn-sm btn-link p-0 ms-1"
-                                                title="Move objective down"
-                                                t-att-aria-label="`Move ${objective.name} down`"
-                                                t-on-click.stop="() => this.moveObjective(objective, objective_index, 1)">
-                                            <i class="fa fa-chevron-down" aria-hidden="true"/>
-                                        </button>
-                                        <button t-if="activity.can_write" type="button"
-                                                class="btn btn-sm btn-link text-danger p-0 ms-1"
-                                                title="Remove from the plan"
-                                                t-on-click.stop="() => this.removeObjective(objective)">
-                                            <i class="fa fa-times" aria-hidden="true"/>
-                                        </button>
-                                    </div>
-                                    <div class="o_evie_meeting__objective-intent" t-esc="objective.intent"/>
-                                    <details t-if="objective.guiding_questions or objective.case_questions"
-                                             class="o_evie_meeting__objective-questions"
-                                             t-on-click.stop="() => {}">
-                                        <summary>Questions</summary>
-                                        <div t-if="objective.case_questions">
-                                            <div class="o_evie_meeting__label">For this meeting (preparation agent)</div>
-                                            <div class="o_evie_meeting__prewrap" t-esc="objective.case_questions"/>
-                                        </div>
-                                        <div t-if="objective.guiding_questions">
-                                            <div class="o_evie_meeting__label">Guiding questions</div>
-                                            <div class="o_evie_meeting__prewrap" t-esc="objective.guiding_questions"/>
-                                        </div>
-                                    </details>
-                                    <div class="o_evie_meeting__objective-note" t-on-click.stop="() => {}">
-                                        <textarea class="form-control form-control-sm" rows="1"
-                                                  placeholder="Note for this objective…"
-                                                  t-att-readonly="!activity.can_write"
-                                                  t-att-value="repNoteValue(objective)"
-                                                  t-on-input="(ev) => this.onRepNoteInput(objective, ev)"
-                                                  t-on-blur="() => this.saveRepNote(objective)"/>
-                                        <span t-if="state.repNoteStatus[objective.id] === 'saving'"
-                                              class="o_evie_meeting__notes-status">Saving…</span>
-                                        <span t-if="objective.sync_state === 'pending'"
-                                              class="o_evie_meeting__notes-status" title="Not yet synchronised to Evie">pending</span>
-                                    </div>
+                                <div t-if="!state.plan.objectives.length" class="o_evie_meeting__plan-empty">
+                                    <p>Plan is empty. Add an objective to get started.</p>
                                 </div>
 
-                                <!-- Ad-hoc objective form -->
+                                <ul class="o_evie_meeting__objective-list list-unstyled mb-0">
+                                    <li t-foreach="state.plan.objectives" t-as="objective" t-key="objective.id"
+                                        t-att-data-objective-id="objective.id"
+                                        t-attf-class="o_evie_meeting__objective {{ isObjectiveExpanded(objective) ? 'o_evie_meeting__objective--expanded' : '' }}">
+                                        <button type="button"
+                                                class="o_evie_meeting__objective-open"
+                                                t-on-click.stop="(ev) => this.toggleObjectivePopup(objective, ev)">
+                                            <span class="o_evie_meeting__objective-index"
+                                                  t-esc="objective_index + 1"/>
+                                            <span class="o_evie_meeting__objective-body">
+                                                <span class="o_evie_meeting__objective-title" t-esc="objective.name"/>
+                                                <span class="o_evie_meeting__objective-meta">
+                                                    <t t-esc="objectiveTypeLabels[objective.objective_type] || objective.objective_type"/>
+                                                    <t t-if="objective.priority"> · <t t-esc="priorityLabels[objective.priority] || objective.priority"/></t>
+                                                    <t t-if="objective.rep_note or repNoteValue(objective)"> · note</t>
+                                                </span>
+                                                <span t-if="objective.intent" class="o_evie_meeting__objective-intent"
+                                                      t-esc="objective.intent"/>
+                                            </span>
+                                            <i t-attf-class="fa {{ isObjectiveExpanded(objective) ? 'fa-angle-down' : 'fa-angle-right' }} o_evie_meeting__objective-chevron"
+                                               aria-hidden="true"/>
+                                        </button>
+                                        <div t-if="activity.can_write" class="o_evie_meeting__objective-actions">
+                                            <button t-if="objective_index > 0" type="button"
+                                                    class="o_evie_meeting__objective-icon-btn"
+                                                    title="Move up"
+                                                    t-on-click.stop="() => this.moveObjective(objective, objective_index, -1)">
+                                                <i class="fa fa-arrow-up" aria-hidden="true"/>
+                                            </button>
+                                            <button t-if="objective_index &lt; state.plan.objectives.length - 1" type="button"
+                                                    class="o_evie_meeting__objective-icon-btn"
+                                                    title="Move down"
+                                                    t-on-click.stop="() => this.moveObjective(objective, objective_index, 1)">
+                                                <i class="fa fa-arrow-down" aria-hidden="true"/>
+                                            </button>
+                                            <button type="button"
+                                                    class="o_evie_meeting__objective-icon-btn o_evie_meeting__objective-icon-btn--danger"
+                                                    title="Remove"
+                                                    t-on-click.stop="() => this.removeObjective(objective)">
+                                                <i class="fa fa-trash-o" aria-hidden="true"/>
+                                            </button>
+                                        </div>
+                                    </li>
+                                </ul>
+
                                 <div t-if="state.objectiveForm" class="o_evie_meeting__objective-form">
-                                    <input type="text" class="form-control form-control-sm mb-1"
+                                    <div class="o_evie_meeting__intention-label">New ad-hoc objective</div>
+                                    <input type="text" class="form-control mb-2"
                                            placeholder="Label"
                                            t-model="state.objectiveForm.label"/>
-                                    <select class="form-select form-select-sm mb-1"
+                                    <select class="form-select mb-2"
                                             t-model="state.objectiveForm.objective_type">
                                         <option value="INFORMATION">Information</option>
                                         <option value="COMMITMENT">Commitment</option>
                                         <option value="PERCEPTION">Perception</option>
                                         <option value="RELATIONSHIP">Relationship</option>
                                     </select>
-                                    <textarea class="form-control form-control-sm mb-1" rows="2"
-                                              placeholder="Intent — what should this objective achieve?"
+                                    <textarea class="form-control mb-2" rows="2"
+                                              placeholder="Intent — what should this achieve?"
                                               t-model="state.objectiveForm.intent"/>
-                                    <textarea class="form-control form-control-sm mb-1" rows="2"
+                                    <textarea class="form-control mb-2" rows="2"
                                               placeholder="Success criterion — when is it achieved?"
                                               t-model="state.objectiveForm.success_criterion"/>
-                                    <div t-if="state.objectiveError" class="text-danger small mb-1"
+                                    <div t-if="state.objectiveError" class="text-danger small mb-2"
                                          t-esc="state.objectiveError"/>
-                                    <button type="button" class="btn btn-sm btn-primary"
-                                            t-on-click="() => this.saveObjectiveForm()">Add</button>
-                                    <button type="button" class="btn btn-sm btn-link"
-                                            t-on-click="() => this.state.objectiveForm = null">Cancel</button>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-sm btn-primary"
+                                                t-on-click="() => this.saveObjectiveForm()">Add</button>
+                                        <button type="button" class="btn btn-sm btn-link"
+                                                t-on-click="() => this.state.objectiveForm = null">Cancel</button>
+                                    </div>
                                 </div>
                             </t>
                         </section>
@@ -797,56 +773,86 @@
                     </div>
                 </div>
 
-                <!-- Enlarged objective overlay (fixed over the whole window) -->
-                <t t-if="expandedObjective">
-                    <div class="o_evie_meeting__objective-overlay"
-                         role="dialog"
-                         aria-modal="true"
-                         t-att-aria-label="expandedObjective.name"
-                         t-on-click="closeExpandedObjective">
-                        <div class="o_evie_meeting__objective-zoom"
-                             t-on-click.stop="() => {}">
-                            <div class="o_evie_meeting__objective-zoom-head">
-                                <h4 class="o_evie_meeting__objective-zoom-title mb-0"
-                                    t-esc="expandedObjective.name"/>
-                                <button type="button" class="btn btn-sm btn-link"
-                                        title="Close"
-                                        aria-label="Close enlarged objective"
-                                        t-on-click="closeExpandedObjective">
-                                    <i class="fa fa-times" aria-hidden="true"/>
-                                </button>
+                <div t-if="state.objectiveDraft and expandedObjective"
+                     class="o_evie_meeting__objective-popup"
+                     role="dialog"
+                     aria-label="Objective details"
+                     t-att-style="objectivePopupStyleCss"
+                     t-on-click.stop="">
+                    <div class="o_evie_meeting__objective-popup-head">
+                        <div class="min-w-0">
+                            <div class="o_evie_meeting__objective-popup-title"
+                                 t-esc="state.objectiveDraft.name || expandedObjective.name || 'Untitled'"/>
+                            <div class="o_evie_meeting__objective-popup-meta">
+                                <t t-esc="objectiveTypeLabels[state.objectiveDraft.objective_type] || state.objectiveDraft.objective_type"/>
+                                <t t-if="state.objectiveDraft.priority">
+                                     · <t t-esc="priorityLabels[state.objectiveDraft.priority] || state.objectiveDraft.priority"/>
+                                </t>
+                                <t t-if="expandedObjective.origin">
+                                     · <t t-esc="originLabels[expandedObjective.origin] || expandedObjective.origin"/>
+                                </t>
                             </div>
-                            <div class="o_evie_meeting__objective-zoom-badges">
-                                <span class="badge rounded-pill text-bg-secondary"
-                                      t-esc="objectiveTypeLabels[expandedObjective.objective_type] || expandedObjective.objective_type"/>
-                                <span t-attf-class="badge rounded-pill {{ priorityBadgeClass(expandedObjective.priority) }}"
-                                      t-esc="expandedObjective.priority"/>
-                                <span class="badge rounded-pill text-bg-light"
-                                      t-esc="originLabels[expandedObjective.origin] || expandedObjective.origin"/>
-                            </div>
-                            <dl class="o_evie_meeting__objective-zoom-facts">
-                                <dt>Intent</dt>
-                                <dd class="o_evie_meeting__prewrap" t-esc="expandedObjective.intent"/>
-                                <t t-if="expandedObjective.success_criterion">
-                                    <dt>Success criterion</dt>
-                                    <dd class="o_evie_meeting__prewrap" t-esc="expandedObjective.success_criterion"/>
-                                </t>
-                                <t t-if="expandedObjective.case_questions">
-                                    <dt>For this meeting</dt>
-                                    <dd class="o_evie_meeting__prewrap" t-esc="expandedObjective.case_questions"/>
-                                </t>
-                                <t t-if="expandedObjective.guiding_questions">
-                                    <dt>Guiding questions</dt>
-                                    <dd class="o_evie_meeting__prewrap" t-esc="expandedObjective.guiding_questions"/>
-                                </t>
-                                <t t-if="repNoteValue(expandedObjective)">
-                                    <dt>Your note</dt>
-                                    <dd class="o_evie_meeting__prewrap" t-esc="repNoteValue(expandedObjective)"/>
-                                </t>
-                            </dl>
                         </div>
+                        <button type="button" class="o_evie_meeting__objective-icon-btn"
+                                title="Close"
+                                aria-label="Close"
+                                t-on-click.stop="() => this.closeExpandedObjective()">
+                            <i class="fa fa-times" aria-hidden="true"/>
+                        </button>
                     </div>
-                </t>
+
+                    <div t-if="state.objectiveDraft.intent" class="o_evie_meeting__objective-popup-block">
+                        <div class="o_evie_meeting__intention-label">Intent</div>
+                        <p class="o_evie_meeting__objective-popup-text"
+                           t-esc="state.objectiveDraft.intent"/>
+                    </div>
+                    <div t-if="state.objectiveDraft.success_criterion" class="o_evie_meeting__objective-popup-block">
+                        <div class="o_evie_meeting__intention-label">Success criterion</div>
+                        <p class="o_evie_meeting__objective-popup-text"
+                           t-esc="state.objectiveDraft.success_criterion"/>
+                    </div>
+                    <div t-if="state.objectiveDraft.guiding_questions" class="o_evie_meeting__objective-popup-block">
+                        <div class="o_evie_meeting__intention-label">Guiding questions</div>
+                        <p class="o_evie_meeting__objective-popup-text o_evie_meeting__prewrap"
+                           t-esc="state.objectiveDraft.guiding_questions"/>
+                    </div>
+                    <div t-if="expandedObjective.case_questions" class="o_evie_meeting__objective-popup-block">
+                        <div class="o_evie_meeting__intention-label">For this meeting</div>
+                        <p class="o_evie_meeting__objective-popup-text o_evie_meeting__prewrap"
+                           t-esc="expandedObjective.case_questions"/>
+                    </div>
+                    <div t-if="expandedObjective.dimensions" class="o_evie_meeting__objective-popup-block">
+                        <div class="o_evie_meeting__intention-label">Dimensions</div>
+                        <p class="o_evie_meeting__objective-popup-text o_evie_meeting__prewrap"
+                           t-esc="expandedObjective.dimensions"/>
+                    </div>
+                    <div t-if="state.objectiveDraft.context_note" class="o_evie_meeting__objective-popup-block">
+                        <div class="o_evie_meeting__intention-label">Context note</div>
+                        <p class="o_evie_meeting__objective-popup-text o_evie_meeting__prewrap"
+                           t-esc="state.objectiveDraft.context_note"/>
+                    </div>
+
+                    <div class="o_evie_meeting__objective-popup-block">
+                        <div class="o_evie_meeting__intention-label">Your note</div>
+                        <textarea class="form-control"
+                                  rows="3"
+                                  placeholder="Note for this objective…"
+                                  t-att-readonly="!activity.can_write"
+                                  t-model="state.objectiveDraft.rep_note"/>
+                    </div>
+                    <div t-if="state.objectiveDraftError" class="text-danger small"
+                         t-esc="state.objectiveDraftError"/>
+                    <div class="o_evie_meeting__objective-popup-footer">
+                        <button t-if="activity.can_write" type="button" class="btn btn-sm btn-primary"
+                                t-att-disabled="state.objectiveDraftSaving"
+                                t-on-click.stop="() => this.saveObjectiveDraft()">
+                            <t t-if="state.objectiveDraftSaving">Saving…</t>
+                            <t t-else="">Save note</t>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-light"
+                                t-on-click.stop="() => this.closeExpandedObjective()">Close</button>
+                    </div>
+                </div>
             </t>
         </div>
     </t>

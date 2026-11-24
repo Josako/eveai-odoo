@@ -378,6 +378,8 @@ class MailActivity(models.Model):
             'success_criterion': objective.success_criterion or '',
             'guiding_questions': objective.guiding_questions or '',
             'case_questions': objective.case_questions or '',
+            'dimensions': objective.dimensions or '',
+            'context_note': objective.context_note or '',
             'rep_note': objective.rep_note or '',
             'origin': objective.origin or '',
             'sync_state': objective.sync_state,
