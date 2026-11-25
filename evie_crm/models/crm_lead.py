@@ -39,6 +39,68 @@ _logger = logging.getLogger(__name__)
 #: echo Evie-originated stage changes back to Evie.
 EVIE_SYNC_CONTEXT_KEY = 'evie_skip_phase_event'
 
+#: Declarative sort catalogue for the Evie Pipeline kanban.
+#: A mode is offered only when every listed field exists on ``crm.lead``
+#: (same discovery idea as Evie admin ``filter_fields`` → available sort
+#: modes). Add a row here to expose a new Sort-by option; no JS change.
+EVIE_PIPELINE_SORT_MODE_SPECS = (
+    {
+        'id': 'score_desc',
+        'label': 'Highest score',
+        'icon': 'fa-sort-numeric-desc',
+        'fields': ('x_evie_qualification_score',),
+        'order_by': (
+            {'name': 'x_evie_qualification_score', 'asc': False},
+            {'name': 'id', 'asc': False},
+        ),
+        'is_default': True,
+    },
+    {
+        'id': 'score_asc',
+        'label': 'Lowest score',
+        'icon': 'fa-sort-numeric-asc',
+        'fields': ('x_evie_qualification_score',),
+        'order_by': (
+            {'name': 'x_evie_qualification_score', 'asc': True},
+            {'name': 'id', 'asc': True},
+        ),
+    },
+    {
+        'id': 'created',
+        'label': 'Newest first',
+        'icon': 'fa-clock-o',
+        'fields': ('create_date',),
+        'order_by': ({'name': 'create_date', 'asc': False},),
+    },
+    {
+        'id': 'created_oldest',
+        'label': 'Oldest first',
+        'icon': 'fa-history',
+        'fields': ('create_date',),
+        'order_by': ({'name': 'create_date', 'asc': True},),
+    },
+    {
+        'id': 'label_az',
+        'label': 'Name A–Z',
+        'icon': 'fa-sort-alpha-asc',
+        'fields': ('name',),
+        'order_by': (
+            {'name': 'name', 'asc': True},
+            {'name': 'id', 'asc': True},
+        ),
+    },
+    {
+        'id': 'label_za',
+        'label': 'Name Z–A',
+        'icon': 'fa-sort-alpha-desc',
+        'fields': ('name',),
+        'order_by': (
+            {'name': 'name', 'asc': False},
+            {'name': 'id', 'asc': False},
+        ),
+    },
+)
+
 
 class CrmLead(models.Model):
     _inherit = 'crm.lead'
@@ -219,6 +281,39 @@ class CrmLead(models.Model):
              "(red < 40, orange 40-69, green >= 70). A score of 0 means "
              "'no score yet' and renders uncoloured.",
     )
+
+    @api.model
+    def evie_pipeline_sort_modes(self):
+        """Sort-by modes available on the Evie Pipeline kanban.
+
+        Driven by :data:`EVIE_PIPELINE_SORT_MODE_SPECS`: each mode is
+        included only when every field it orders by is present on this
+        model (so a missing/renamed field drops its modes automatically).
+
+        Returns ``{'modes': [...], 'default_id': str|False}`` for the
+        OWL Sort-by menu. ``order_by`` entries match the web client's
+        ``{name, asc}`` shape.
+        """
+        modes = []
+        default_id = False
+        for spec in EVIE_PIPELINE_SORT_MODE_SPECS:
+            if any(field not in self._fields for field in spec['fields']):
+                continue
+            mode_id = spec['id']
+            modes.append({
+                'id': mode_id,
+                'label': _(spec['label']),
+                'icon': spec['icon'],
+                'orderBy': [
+                    {'name': term['name'], 'asc': bool(term['asc'])}
+                    for term in spec['order_by']
+                ],
+            })
+            if spec.get('is_default') and not default_id:
+                default_id = mode_id
+        if modes and not default_id:
+            default_id = modes[0]['id']
+        return {'modes': modes, 'default_id': default_id}
 
     @api.model
     def _read_group_orderby(self, order, groupby_terms, query):

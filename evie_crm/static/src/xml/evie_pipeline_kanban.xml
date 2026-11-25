@@ -1,5 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
+    <!-- Sort-by menu for the Evie Pipeline board (mirrors Evie admin lead
+         capsule sorts). Rendered via the kanban buttonTemplate slot. -->
+    <t t-name="evie_crm.EviePipelineKanbanButtons">
+        <EviePipelineSortMenu t-if="showSortMenu"
+                              modeId="sortState.modeId"
+                              modes="sortState.modes"
+                              onSelect.bind="onSortModeSelect"/>
+    </t>
+
+    <t t-name="evie_crm.EviePipelineSortMenu">
+        <div class="o_evie_pipeline_sort">
+            <Dropdown>
+                <button type="button"
+                        class="btn btn-light o_evie_pipeline_sort__toggle border"
+                        t-att-title="current.label"
+                        t-att-aria-label="'Sort: ' + current.label">
+                    <i t-attf-class="fa {{ current.icon }}" aria-hidden="true"/>
+                </button>
+                <t t-set-slot="content">
+                    <div class="dropdown-header">Sort by</div>
+                    <t t-foreach="props.modes" t-as="mode" t-key="mode.id">
+                        <DropdownItem tag="'button'"
+                                      class="{'active': mode.id === props.modeId}"
+                                      onSelected="() => this.select(mode.id)">
+                            <i t-attf-class="fa {{ mode.icon }} me-2 text-muted" aria-hidden="true"/>
+                            <t t-esc="mode.label"/>
+                            <i t-if="mode.id === props.modeId"
+                               class="fa fa-check ms-2 text-primary"
+                               aria-hidden="true"/>
+                        </DropdownItem>
+                    </t>
+                </t>
+            </Dropdown>
+        </div>
+    </t>
+
     <!-- Evie Pipeline lane header (sales-accepted-phase-funnel-mapping):
          the native phase title plus the mapped Odoo stage name(s) as a muted
          subtitle. Scoped to the Evie Pipeline board via js_class — a

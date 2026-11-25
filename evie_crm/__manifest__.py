@@ -1,6 +1,6 @@
 {
     'name': 'Evie CRM',
-    'version': '19.0.1.42.0',
+    'version': '19.0.1.44.0',
     'category': 'Sales/CRM',
     'summary': 'Evie (Ask Eve AI) CRM integration: phase mapping, anchor fields and automation',
     'description': """
@@ -8,6 +8,11 @@ Evie CRM
 ========
 
 Everything Evie adds to Odoo CRM:
+
+* Evie Pipeline Sort-by (19.0.1.44.0): Sort-by menu on the Evie Lead Pipeline
+  kanban, modes discovered from ``EVIE_PIPELINE_SORT_MODE_SPECS`` via
+  ``crm.lead.evie_pipeline_sort_modes()`` (field-presence gated, same idea as
+  Evie admin filter_fields); default order is highest score.
 
 * Interaction chatter notes (19.0.1.42.0): unique ``x_evie_capsule_id`` on
   ``mail.message`` for idempotent, Evie-owned internal interaction notes.
