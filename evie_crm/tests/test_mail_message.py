@@ -1,4 +1,6 @@
 """Tests for Evie-owned interaction chatter notes."""
+from markupsafe import Markup
+
 from odoo.addons.evie_base.models.evie_health import EXPECTED_FIELDS
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase
@@ -34,6 +36,9 @@ class TestMailMessageAnchor(TransactionCase):
         self.assertEqual(message.res_id, lead.id)
         self.assertEqual(message.x_evie_capsule_id, 101)
         self.assertEqual(message.subtype_id, self.env.ref('mail.mt_note'))
+        # HTML must be stored as Markup, not escaped tags (&lt;p&gt;…).
+        self.assertEqual(message.body, Markup('<p>Hello</p>'))
+        self.assertNotIn('&lt;p&gt;', str(message.body))
         self.assertEqual(
             message_model.search_count([('x_evie_capsule_id', '=', 101)]), 1,
         )
@@ -63,7 +68,9 @@ class TestMailMessageAnchor(TransactionCase):
             message_id, 103, 'crm.lead', lead.id, '<p>Full message</p>',
         )
         self.assertEqual(updated_id, message_id)
-        self.assertEqual(messages.browse(message_id).body, '<p>Full message</p>')
+        self.assertEqual(
+            messages.browse(message_id).body, Markup('<p>Full message</p>'),
+        )
 
         self.assertTrue(messages.evie_delete_interaction(
             message_id, 103, 'crm.lead', lead.id,

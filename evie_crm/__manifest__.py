@@ -1,6 +1,6 @@
 {
     'name': 'Evie CRM',
-    'version': '19.0.1.44.0',
+    'version': '19.0.1.45.0',
     'category': 'Sales/CRM',
     'summary': 'Evie (Ask Eve AI) CRM integration: phase mapping, anchor fields and automation',
     'description': """
@@ -8,6 +8,10 @@ Evie CRM
 ========
 
 Everything Evie adds to Odoo CRM:
+
+* Interaction note HTML (19.0.1.45.0): post/update interaction chatter notes
+  with ``Markup`` so Odoo 19 keeps rendered HTML instead of escaping tags
+  into visible ``&lt;p&gt;`` text on the lead.
 
 * Evie Pipeline Sort-by (19.0.1.44.0): Sort-by menu on the Evie Lead Pipeline
   kanban, modes discovered from ``EVIE_PIPELINE_SORT_MODE_SPECS`` via

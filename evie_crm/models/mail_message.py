@@ -1,4 +1,6 @@
 """Evie interaction anchor and guarded chatter operations."""
+from markupsafe import Markup
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -48,8 +50,11 @@ class MailMessage(models.Model):
             return existing.id
         # The owner ACL is checked above. Elevate only this narrow note
         # operation; retain the integration user as the visible author.
+        # Odoo 19 escapes plain str bodies — pass Markup so the rendered
+        # HTML from Evie (subject + markdown content) is stored as HTML,
+        # not as visible tags in the lead chatter.
         message = owner.sudo().message_post(
-            body=body,
+            body=Markup(body or ''),
             author_id=self.env.user.partner_id.id,
             subtype_xmlid='mail.mt_note',
         )
@@ -75,7 +80,7 @@ class MailMessage(models.Model):
         )
         if not message:
             return False
-        message.sudo().write({'body': body})
+        message.sudo().write({'body': Markup(body or '')})
         return message.id
 
     @api.model
