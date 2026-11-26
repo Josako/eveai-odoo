@@ -70,15 +70,13 @@
                     <field name="x_evie_preparation_content" readonly="1" nolabel="1"
                            colspan="2"/>
                 </group>
-                <!-- Personal outreach links: the destination starts at the
-                     effective inherited value and accepts an activity-only
-                     override. Clearing it restores the fallback chain. -->
-                <group string="Personal links" name="evie_personal_link" colspan="2"
+                <!-- Outreach destination: the effective inherited value accepts
+                     an activity-only override. Reusable links are copied from
+                     the lead; activity aliases still drive exact attribution. -->
+                <group string="Outreach destination" name="evie_personal_link" colspan="2"
                        invisible="not x_evie_capsule_id">
                     <field name="x_evie_outreach_link_target" colspan="2"
                            widget="evie_outreach_destination"/>
-                    <field name="x_evie_capsule_id" nolabel="1" colspan="2"
-                           widget="evie_personal_link" options="{'kind': 'activity'}"/>
                 </group>
                 <!-- Evie Context: the remaining Evie-master fields plus the
                      rep-editable outcome (add-activity-sequences): the rep

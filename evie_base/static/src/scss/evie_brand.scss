@@ -840,6 +840,43 @@ $o-evie-lilac: #9c8ae1;
     opacity: 0.4;
 }
 
+// Read-only lead history derived from successful email deliveries.
+.o_evie_sent_documents {
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        max-height: 24rem;
+        overflow-y: auto;
+    }
+
+    &__row {
+        padding: 0.55rem 0.65rem;
+        border: 1px solid $border-color;
+        border-radius: $border-radius-lg;
+        background: $o-view-background-color;
+    }
+
+    &__name {
+        overflow-wrap: anywhere;
+    }
+
+    &__history {
+        margin-top: 0.35rem;
+
+        summary {
+            cursor: pointer;
+            color: $text-muted;
+        }
+    }
+
+    &__source {
+        margin: 0.5rem 0 0 0.75rem;
+        padding-left: 0.65rem;
+        border-left: 2px solid $border-color;
+    }
+}
+
 // evie_personal_link field widget: one card per outreach destination, in the
 // same chrome as linked documents. The card is not a link on purpose — opening
 // it would count as a click by the lead.

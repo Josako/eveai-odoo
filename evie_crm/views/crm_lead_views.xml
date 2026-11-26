@@ -77,6 +77,14 @@
                                    widget="evie_link" options="{'kind': 'chat_session'}"/>
                         </group>
                     </group>
+                    <!-- Successful email-delivery history (lead-outreach-history):
+                         derived read-only send and view totals, separate from the
+                         lead-knowledge document relations below. -->
+                    <group string="Sent documents" name="evie_sent_documents"
+                           class="o_evie_card" colspan="2"
+                           invisible="not x_evie_capsule_id">
+                        <widget name="evie_sent_documents" colspan="2"/>
+                    </group>
                     <!-- All documents linked to the lead's capsule
                          (odoo-capsule-document-linking): the reusable
                          component below the featured links, which stay as

@@ -1,6 +1,6 @@
 {
     'name': 'Evie CRM',
-    'version': '19.0.1.45.0',
+    'version': '19.0.1.46.0',
     'category': 'Sales/CRM',
     'summary': 'Evie (Ask Eve AI) CRM integration: phase mapping, anchor fields and automation',
     'description': """
@@ -8,6 +8,12 @@ Evie CRM
 ========
 
 Everything Evie adds to Odoo CRM:
+
+* Lead outreach history (19.0.1.46.0, lead-outreach-history): a read-only
+  Sent documents section on the lead's Evie tab shows successful sends and
+  tracked views after activities are completed. Reusable personal links are
+  copied only from the lead; the activity retains its destination override
+  and exact tracking without a duplicate copy list.
 
 * Interaction note HTML (19.0.1.45.0): post/update interaction chatter notes
   with ``Markup`` so Odoo 19 keeps rendered HTML instead of escaping tags

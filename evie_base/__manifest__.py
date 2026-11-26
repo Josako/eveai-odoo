@@ -1,6 +1,6 @@
 {
     'name': 'Evie Base',
-    'version': '19.0.1.54.25',
+    'version': '19.0.1.55.0',
     'category': 'Technical',
     'summary': 'Base layer for the Ask Eve AI (Evie) integration: conventions, settings and health surface',
     'description': """
@@ -8,6 +8,11 @@ Evie Base
 =========
 
 Foundation module for all Evie (Ask Eve AI) Odoo modules.
+
+* Lead sent-document history (19.0.1.55.0, lead-outreach-history): the
+  read-only ``evie_sent_documents`` view widget and ``evie.sent.documents``
+  proxy present successful email sends and deduplicated tracked views with
+  collapsed source-activity context; no links or relations are mutated.
 
 * Namespace conventions: modules ``evie_*``, models ``evie.*``, fields ``x_evie_*``
 * Minimal Email activity preview/send dialog (19.0.1.53.0): the shared
@@ -153,6 +158,8 @@ This module contains no business logic itself; vertical modules
             'evie_base/static/src/xml/evie_actions_field.xml',
             'evie_base/static/src/js/evie_capsule_documents.js',
             'evie_base/static/src/xml/evie_capsule_documents.xml',
+            'evie_base/static/src/js/evie_sent_documents.js',
+            'evie_base/static/src/xml/evie_sent_documents.xml',
             'evie_base/static/src/js/evie_capsule_urls.js',
             'evie_base/static/src/xml/evie_capsule_urls.xml',
             'evie_base/static/src/js/evie_brand_header.js',
