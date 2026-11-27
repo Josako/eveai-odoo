@@ -415,41 +415,39 @@ $o-evie-lilac: #9c8ae1;
     flex: 0 0 auto;
 }
 
+// Match Link document / Link URL solid Evie purple so the Actions
+// dropdown reads as a primary action among the surrounding buttons.
 .o_evie_actions__toggle {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
     height: 2rem;
     padding: 0 0.7rem;
-    border: 1px solid rgba(15, 23, 42, 0.12);
+    border: 0;
     border-radius: 999px;
-    background: #fff;
-    color: #1e293b;
+    background: $o-evie-purple;
+    color: #fff;
     font: inherit;
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color 0.15s, background-color 0.15s;
+    transition: background-color 0.15s;
 
     &:hover,
-    &.is-open {
-        border-color: rgba(15, 23, 42, 0.24);
-        background: #f8fafc;
+    &.is-open,
+    &:focus-visible {
+        background: darken($o-evie-purple, 8%);
+        color: #fff;
     }
 
     &.is-running {
-        border-color: rgba($o-evie-purple, 0.45);
-        background: rgba($o-evie-purple, 0.05);
+        opacity: 0.85;
         cursor: progress;
     }
 
     .fa {
         font-size: 0.85rem;
-        color: #64748b;
-    }
-
-    &.is-running .fa {
-        color: $o-evie-purple;
+        color: #fff;
     }
 }
 
@@ -457,8 +455,8 @@ $o-evie-lilac: #9c8ae1;
     min-width: 1.15rem;
     padding: 0 0.3rem;
     border-radius: 999px;
-    background: #f1f5f9;
-    color: #64748b;
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
     font-size: 0.68rem;
     font-weight: 700;
     line-height: 1.15rem;
