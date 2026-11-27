@@ -1,6 +1,6 @@
 {
     'name': 'Evie Base',
-    'version': '19.0.1.55.0',
+    'version': '19.0.1.55.3',
     'category': 'Technical',
     'summary': 'Base layer for the Ask Eve AI (Evie) integration: conventions, settings and health surface',
     'description': """
@@ -13,6 +13,10 @@ Foundation module for all Evie (Ask Eve AI) Odoo modules.
   read-only ``evie_sent_documents`` view widget and ``evie.sent.documents``
   proxy present successful email sends and deduplicated tracked views with
   collapsed source-activity context; no links or relations are mutated.
+  Versions 19.0.1.55.1–55.2 share outreach card chrome and engagement
+  pills with personal links (``evie_engagement`` + ``o_evie_count_pill``).
+  Version 19.0.1.55.3 labels tracked engagement as clicks (same wording as
+  personal links), not views.
 
 * Namespace conventions: modules ``evie_*``, models ``evie.*``, fields ``x_evie_*``
 * Minimal Email activity preview/send dialog (19.0.1.53.0): the shared
@@ -158,6 +162,7 @@ This module contains no business logic itself; vertical modules
             'evie_base/static/src/xml/evie_actions_field.xml',
             'evie_base/static/src/js/evie_capsule_documents.js',
             'evie_base/static/src/xml/evie_capsule_documents.xml',
+            'evie_base/static/src/js/evie_engagement.js',
             'evie_base/static/src/js/evie_sent_documents.js',
             'evie_base/static/src/xml/evie_sent_documents.xml',
             'evie_base/static/src/js/evie_capsule_urls.js',

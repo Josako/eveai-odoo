@@ -11,6 +11,7 @@ import { useService } from "@web/core/utils/hooks";
 import { formatDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { sprintf } from "@web/core/utils/strings";
+import { engagementPillClass } from "./evie_engagement";
 
 const { DateTime } = luxon;
 
@@ -69,9 +70,13 @@ export class EvieSentDocuments extends Component {
         return count === 1 ? _t("1 email") : _t("%s emails", count);
     }
 
-    viewCountLabel(document) {
+    clickCountLabel(document) {
         const count = Number(document.view_count) || 0;
-        return count === 1 ? _t("1 view") : _t("%s views", count);
+        return count === 1 ? _t("1 click") : _t("%s clicks", count);
+    }
+
+    clicksClass(document) {
+        return engagementPillClass(document?.view_count);
     }
 
     formatDate(value) {

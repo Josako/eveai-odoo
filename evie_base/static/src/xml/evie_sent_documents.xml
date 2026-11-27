@@ -4,7 +4,7 @@
     <t t-name="evie_base.EvieSentDocuments">
         <div class="o_evie_sent_documents">
             <span t-if="!state.loaded" class="text-muted" role="status">
-                <i class="fa fa-circle-o-notch fa-spin me-2" aria-hidden="true"/>
+                <i class="fa fa-circle-o-notch fa-spin me-1" role="img" aria-hidden="true"/>
                 Loading sent documents…
             </span>
             <span t-elif="!state.ok" class="text-muted fst-italic" role="alert">
@@ -20,26 +20,42 @@
                 <ul t-if="state.documents.length" class="o_evie_sent_documents__list list-unstyled mb-0">
                     <li t-foreach="state.documents" t-as="document" t-key="document.document_id"
                         class="o_evie_sent_documents__row">
-                        <div class="d-flex flex-wrap align-items-baseline gap-2">
-                            <span class="o_evie_sent_documents__name fw-semibold" t-esc="document.name"/>
-                            <span class="badge rounded-pill text-bg-light" t-esc="sendCountLabel(document)"/>
-                            <span class="small text-muted" t-esc="viewCountLabel(document)"/>
+                        <div class="o_evie_outreach_item" t-att-title="document.name">
+                            <i class="fa fa-file-text-o o_evie_outreach_icon"
+                               role="img" aria-hidden="true"/>
+                            <span class="o_evie_outreach_body">
+                                <span class="o_evie_outreach_head">
+                                    <span class="o_evie_outreach_name" t-esc="document.name"/>
+                                    <span class="o_evie_tag" t-esc="sendCountLabel(document)"/>
+                                    <span t-att-class="clicksClass(document)"
+                                          t-esc="clickCountLabel(document)"/>
+                                </span>
+                                <span t-if="document.last_viewed_at" class="o_evie_sent_documents__meta">
+                                    Last clicked
+                                    <time t-att-datetime="document.last_viewed_at"
+                                          t-esc="formatDate(document.last_viewed_at)"/>
+                                </span>
+                                <span t-else="" class="o_evie_sent_documents__meta">
+                                    Not clicked yet
+                                </span>
+                            </span>
                         </div>
-                        <div t-if="document.last_viewed_at" class="small text-muted">
-                            Last viewed: <time t-att-datetime="document.last_viewed_at"
-                                                t-esc="formatDate(document.last_viewed_at)"/>
-                        </div>
-                        <details class="o_evie_sent_documents__history small">
+                        <details class="o_evie_sent_documents__history">
                             <summary>Send history</summary>
                             <div t-foreach="document.sources" t-as="source" t-key="source.activity_id"
                                  class="o_evie_sent_documents__source">
-                                <div class="fw-semibold" t-esc="sourceLabel(source)"/>
-                                <div class="text-muted" t-esc="viewCountLabel(source)"/>
-                                <ul class="list-unstyled mb-0">
-                                    <li t-foreach="source.sends" t-as="send" t-key="send.delivery_id">
-                                        <span t-esc="send.subject"/>
-                                        <span class="text-muted"> — </span>
-                                        <time t-att-datetime="send.sent_at" t-esc="formatDate(send.sent_at)"/>
+                                <div class="o_evie_outreach_head o_evie_sent_documents__source-head">
+                                    <span class="o_evie_outreach_name" t-esc="sourceLabel(source)"/>
+                                    <span t-att-class="clicksClass(source)"
+                                          t-esc="clickCountLabel(source)"/>
+                                </div>
+                                <ul class="o_evie_sent_documents__sends list-unstyled mb-0">
+                                    <li t-foreach="source.sends" t-as="send" t-key="send.delivery_id"
+                                        class="o_evie_sent_documents__send">
+                                        <span class="o_evie_sent_documents__send-subject" t-esc="send.subject"/>
+                                        <time class="o_evie_sent_documents__send-when"
+                                              t-att-datetime="send.sent_at"
+                                              t-esc="formatDate(send.sent_at)"/>
                                     </li>
                                 </ul>
                             </div>

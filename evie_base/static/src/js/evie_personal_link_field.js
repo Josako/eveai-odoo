@@ -22,6 +22,7 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { _t } from "@web/core/l10n/translation";
+import { engagementPillClass } from "./evie_engagement";
 
 export class EviePersonalLinkField extends Component {
     static template = "evie_base.EviePersonalLinkField";
@@ -62,20 +63,9 @@ export class EviePersonalLinkField extends Component {
                 key: destination.key || "default",
                 icon: destination.kind === "CHAT_DIRECT" ? "fa fa-comments" : "fa fa-globe",
                 clicksLabel: clicks === 1 ? _t("1 click") : _t("%s clicks", clicks),
-                clicksClass: this.clicksClass(clicks),
+                clicksClass: engagementPillClass(clicks),
             };
         });
-    }
-
-    /** Grey when unopened, orange for a first look (1–2), green once engaged (3+). */
-    clicksClass(clicks) {
-        if (clicks >= 3) {
-            return "o_evie_personal_link__clicks--high";
-        }
-        if (clicks >= 1) {
-            return "o_evie_personal_link__clicks--low";
-        }
-        return "o_evie_personal_link__clicks--none";
     }
 
     get capsuleId() {
