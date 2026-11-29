@@ -1,6 +1,6 @@
 {
     'name': 'Evie Base',
-    'version': '19.0.1.55.3',
+    'version': '19.0.1.56.0',
     'category': 'Technical',
     'summary': 'Base layer for the Ask Eve AI (Evie) integration: conventions, settings and health surface',
     'description': """
@@ -8,6 +8,11 @@ Evie Base
 =========
 
 Foundation module for all Evie (Ask Eve AI) Odoo modules.
+
+* Partner anchor health contract (19.0.1.56.0,
+  contact-organisation-sync-problem): the health surface reports the
+  ``res.partner`` capsule identity and last-synced fields supplied by
+  ``evie_crm`` for outbound contact and organisation sync.
 
 * Lead sent-document history (19.0.1.55.0, lead-outreach-history): the
   read-only ``evie_sent_documents`` view widget and ``evie.sent.documents``

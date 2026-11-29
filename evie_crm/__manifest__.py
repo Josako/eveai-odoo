@@ -1,6 +1,6 @@
 {
     'name': 'Evie CRM',
-    'version': '19.0.1.46.0',
+    'version': '19.0.1.47.0',
     'category': 'Sales/CRM',
     'summary': 'Evie (Ask Eve AI) CRM integration: phase mapping, anchor fields and automation',
     'description': """
@@ -8,6 +8,11 @@ Evie CRM
 ========
 
 Everything Evie adds to Odoo CRM:
+
+* Contact and organisation partner anchors (19.0.1.47.0,
+  contact-organisation-sync-problem): unique ``x_evie_capsule_id`` and
+  read-only ``x_evie_last_synced`` on ``res.partner`` enable duplicate-safe
+  outbound contact and organisation sync with adopt-before-create.
 
 * Lead outreach history (19.0.1.46.0, lead-outreach-history): a read-only
   Sent documents section on the lead's Evie tab shows successful sends and

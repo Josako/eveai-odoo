@@ -75,6 +75,12 @@ EXPECTED_FIELDS = {
             # Dynamic preferred outreach destination (landing-page-improvement)
             'x_evie_outreach_link_target',
         ],
+        # Outbound contacts and organisations (evie_crm 19.0.1.47.0,
+        # contact-organisation-sync-problem)
+        'res.partner': [
+            'x_evie_capsule_id',
+            'x_evie_last_synced',
+        ],
         # Activities (evie_crm 19.0.1.6.0, add-crm-activity-sync)
         'mail.activity': [
             'x_evie_capsule_id',

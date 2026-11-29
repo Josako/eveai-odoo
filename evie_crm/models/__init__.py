@@ -7,3 +7,4 @@ from . import mail_activity
 from . import mail_activity_schedule
 from . import mail_mail
 from . import mail_message
+from . import res_partner
