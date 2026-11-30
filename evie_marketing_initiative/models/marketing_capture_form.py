@@ -33,7 +33,7 @@ class MarketingCaptureForm(models.Model):
 
     #: Collapsed JSON via ``<details>`` — expands in-place, no server action.
     definition_collapsed = fields.Html(
-        string='Form Definition', compute='_compute_definition_collapsed',
+        string='Form Definition Preview', compute='_compute_definition_collapsed',
         sanitize=False)
 
     active = fields.Boolean(default=True)
