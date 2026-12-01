@@ -1,5 +1,6 @@
-"""Partner anchors and inbound upsert notification hooks."""
+"""Partner anchors, Evie tab fields and inbound upsert notification hooks."""
 from odoo import _, fields, models
+from odoo.addons.evie_base.tools import evie_open_action
 
 
 EVIE_SYNC_CONTEXT_KEY = 'evie_skip_phase_event'
@@ -22,6 +23,23 @@ class ResPartner(models.Model):
         readonly=True,
         help="Timestamp of the last Evie → Odoo sync for this record.",
     )
+    x_evie_linkedin_url = fields.Char(
+        string='LinkedIn URL',
+        copy=False,
+        tracking=True,
+        help="LinkedIn profile or company page. Mirrored with Evie "
+             "(both directions, last-write-wins): rep edits are tracked "
+             "and sync back to the CRM_CONTACT or CRM_ORGANISATION capsule.",
+    )
+    # All crm.lead rows linked via partner_id (leads and opportunities).
+    # Distinct from CRM's opportunity_ids, which is opportunity-typed only.
+    x_evie_lead_ids = fields.One2many(
+        'crm.lead',
+        'partner_id',
+        string='Linked Leads',
+        help="Leads and opportunities linked to this contact or company "
+             "via the native partner_id field.",
+    )
 
     # One partner per capsule. Native partners without an anchor (NULL)
     # remain unaffected; Evie adopts on this constraint after a create race.
@@ -29,6 +47,11 @@ class ResPartner(models.Model):
         'unique(x_evie_capsule_id)',
         'A partner linked to this Evie Capsule already exists.',
     )
+
+    def action_evie_open(self, kind, reference):
+        """Open-in-Evie dispatcher for the partner Evie tab (evie_link widget)."""
+        self.ensure_one()
+        return evie_open_action(self.env, kind, reference)
 
     def evie_notify_partner_upsert(self):
         """Send person/company upsert hints without risking the user transaction."""

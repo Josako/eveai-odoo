@@ -40,6 +40,7 @@
             (4, ref('base.field_res_partner__country_id')),
             (4, ref('base.field_res_partner__industry_id')),
             (4, ref('base.field_res_partner__active')),
+            (4, ref('field_res_partner__x_evie_linkedin_url')),
         ]"/>
         <field name="action_server_ids" eval="[(4, ref('action_evie_partner_updated'))]"/>
         <field name="active" eval="True"/>

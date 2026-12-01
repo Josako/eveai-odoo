@@ -84,10 +84,11 @@ EXPECTED_FIELDS = {
             'x_evie_outreach_link_target',
         ],
         # Outbound contacts and organisations (evie_crm 19.0.1.47.0,
-        # contact-organisation-sync-problem)
+        # contact-organisation-sync-problem); LinkedIn (19.0.1.49.0)
         'res.partner': [
             'x_evie_capsule_id',
             'x_evie_last_synced',
+            'x_evie_linkedin_url',
         ],
         # Activities (evie_crm 19.0.1.6.0, add-crm-activity-sync)
         'mail.activity': [

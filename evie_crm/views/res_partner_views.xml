@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Company / Person column on the shared Contacts / Customers list. -->
+    <record id="view_partner_tree_inherit_evie" model="ir.ui.view">
+        <field name="name">res.partner.list.inherit.evie</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='display_name']" position="after">
+                <field name="company_type" string="Company / Person" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Company / Person badge on partner kanban cards. -->
+    <record id="res_partner_kanban_view_inherit_evie" model="ir.ui.view">
+        <field name="name">res.partner.kanban.inherit.evie</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.res_partner_kanban_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='is_company']" position="after">
+                <field name="company_type"/>
+            </xpath>
+            <xpath expr="//main/div[hasclass('mb-1')][field[@name='display_name']]" position="after">
+                <div class="mb-1">
+                    <span t-if="record.company_type.raw_value == 'company'"
+                          class="badge text-bg-primary">Company</span>
+                    <span t-else="" class="badge text-bg-secondary">Person</span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Evie notebook page on the partner form (mirrors the lean lead Evie tab). -->
+    <record id="view_partner_form_inherit_evie" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.evie</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Evie" name="evie">
+                    <group name="evie_context" class="o_evie_card">
+                        <group string="Profile" name="evie_profile">
+                            <field name="x_evie_linkedin_url" widget="url"
+                                   placeholder="https://www.linkedin.com/..."/>
+                        </group>
+                    </group>
+                    <group string="Linked leads" name="evie_linked_leads"
+                           class="o_evie_card" colspan="2">
+                        <field name="x_evie_lead_ids" nolabel="1" colspan="2"
+                               context="{'default_partner_id': id}">
+                            <list create="0" delete="0" edit="0">
+                                <field name="name"/>
+                                <field name="type"/>
+                                <field name="stage_id"/>
+                                <field name="x_evie_phase" optional="show"/>
+                                <field name="x_evie_capsule_id" optional="show"
+                                       widget="evie_link" options="{'kind': 'capsule'}"/>
+                                <field name="user_id" widget="many2one_avatar_user" optional="hide"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Synchronisation" name="evie_sync"
+                           class="o_evie_card o_evie_card--muted">
+                        <group>
+                            <field name="x_evie_capsule_id" readonly="1"
+                                   widget="evie_link" options="{'kind': 'capsule'}"/>
+                        </group>
+                        <group>
+                            <field name="x_evie_last_synced" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

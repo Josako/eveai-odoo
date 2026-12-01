@@ -12,6 +12,8 @@ class TestResPartnerAnchor(TransactionCase):
         partner_model = self.env['res.partner']
         capsule_field = partner_model._fields['x_evie_capsule_id']
         synced_field = partner_model._fields['x_evie_last_synced']
+        linkedin_field = partner_model._fields['x_evie_linkedin_url']
+        leads_field = partner_model._fields['x_evie_lead_ids']
 
         self.assertEqual(capsule_field.type, 'char')
         self.assertTrue(capsule_field.index)
@@ -20,7 +22,20 @@ class TestResPartnerAnchor(TransactionCase):
         self.assertEqual(synced_field.type, 'datetime')
         self.assertTrue(synced_field.readonly)
         self.assertFalse(synced_field.copy)
+        self.assertEqual(linkedin_field.type, 'char')
+        self.assertFalse(linkedin_field.readonly)
+        self.assertFalse(linkedin_field.copy)
+        self.assertTrue(linkedin_field.tracking)
+        self.assertEqual(leads_field.type, 'one2many')
+        self.assertEqual(leads_field.comodel_name, 'crm.lead')
+        self.assertEqual(leads_field.inverse_name, 'partner_id')
         self.assertTrue(hasattr(partner_model, '_x_evie_capsule_id_uniq'))
+        self.assertTrue(callable(getattr(partner_model, 'action_evie_open', None)))
+
+    def test_action_evie_open_refuses_empty_capsule(self):
+        partner = self.env['res.partner'].create({'name': 'No capsule yet'})
+        with self.assertRaises(Exception):
+            partner.action_evie_open('capsule', False)
 
     def test_person_and_company_anchor_roundtrip(self):
         partners = self.env['res.partner']
