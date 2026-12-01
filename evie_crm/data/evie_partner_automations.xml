@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_evie_partner_created" model="ir.actions.server">
+        <field name="name">[AUTO] Evie: partner upsert (create)</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="state">code</field>
+        <field name="code">records.evie_notify_partner_upsert()</field>
+    </record>
+    <record id="automation_evie_partner_created" model="base.automation">
+        <field name="name">[AUTO] Evie: partner upsert (create)</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="trigger">on_create</field>
+        <field name="action_server_ids" eval="[(4, ref('action_evie_partner_created'))]"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="action_evie_partner_updated" model="ir.actions.server">
+        <field name="name">[AUTO] Evie: partner upsert (write)</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="state">code</field>
+        <field name="code">records.evie_notify_partner_upsert()</field>
+    </record>
+    <record id="automation_evie_partner_updated" model="base.automation">
+        <field name="name">[AUTO] Evie: partner upsert (write)</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="trigger">on_write</field>
+        <field name="trigger_field_ids" eval="[
+            (4, ref('base.field_res_partner__name')),
+            (4, ref('base.field_res_partner__email')),
+            (4, ref('base.field_res_partner__phone')),
+            (4, ref('base.field_res_partner__lang')),
+            (4, ref('base.field_res_partner__parent_id')),
+            (4, ref('base.field_res_partner__vat')),
+            (4, ref('base.field_res_partner__company_registry')),
+            (4, ref('base.field_res_partner__website')),
+            (4, ref('base.field_res_partner__street')),
+            (4, ref('base.field_res_partner__street2')),
+            (4, ref('base.field_res_partner__zip')),
+            (4, ref('base.field_res_partner__city')),
+            (4, ref('base.field_res_partner__country_id')),
+            (4, ref('base.field_res_partner__industry_id')),
+            (4, ref('base.field_res_partner__active')),
+        ]"/>
+        <field name="action_server_ids" eval="[(4, ref('action_evie_partner_updated'))]"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

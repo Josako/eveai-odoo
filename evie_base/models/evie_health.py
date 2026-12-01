@@ -47,6 +47,14 @@ EXPECTED_MODELS = {
         'lead.engagement.knowledge',
     ],
 }
+EXPECTED_AUTOMATIONS = {
+    'evie_crm': [
+        'automation_evie_partner_created',
+        'automation_evie_partner_updated',
+    ],
+}
+
+
 EXPECTED_FIELDS = {
     # res.users preference extension (evie_base 19.0.1.20.0,
     # odoo-user-preferences-sync)
@@ -186,12 +194,30 @@ class EvieHealth(models.AbstractModel):
                 if absent:
                     missing_fields.setdefault(model_name, []).extend(absent)
 
-        ok = not missing_modules and not missing_models and not missing_fields
+        missing_automations = {}
+        for module_name, automation_ids in EXPECTED_AUTOMATIONS.items():
+            if module_name not in installed:
+                continue
+            absent = [
+                automation_id for automation_id in automation_ids
+                if self.env.ref(
+                    f'{module_name}.{automation_id}',
+                    raise_if_not_found=False,
+                ) is None
+            ]
+            if absent:
+                missing_automations[module_name] = absent
+
+        ok = (
+            not missing_modules and not missing_models and not missing_fields
+            and not missing_automations
+        )
         status = {
             'modules': installed,
             'missing_modules': missing_modules,
             'missing_models': missing_models,
             'missing_fields': missing_fields,
+            'missing_automations': missing_automations,
             'database_uuid': self.env['ir.config_parameter'].sudo()
                 .get_param('database.uuid'),
             'ok': ok,

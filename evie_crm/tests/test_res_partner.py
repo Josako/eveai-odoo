@@ -1,5 +1,6 @@
 """Identity-anchor contract for outbound contact/organisation sync."""
 from psycopg2 import IntegrityError
+from unittest.mock import patch
 
 from odoo import fields
 from odoo.tests.common import TransactionCase
@@ -82,3 +83,55 @@ class TestResPartnerAnchor(TransactionCase):
         self.assertEqual(
             partners.search_count([('x_evie_capsule_id', '=', '42')]), 1,
         )
+
+    def test_person_and_company_hints_use_shared_partner_channel(self):
+        partners = self.env['res.partner']
+        with patch(
+            'odoo.addons.evie_base.models.evie_webhook.EvieWebhook.post',
+            return_value=(True, 'accepted'),
+        ) as post:
+            person = partners.create({'name': 'Native person', 'is_company': False})
+            company = partners.create({'name': 'Native company', 'is_company': True})
+            person.evie_notify_partner_upsert()
+            company.evie_notify_partner_upsert()
+
+        payloads = [call.args for call in post.call_args_list]
+        assert any(
+            path == '/partner-upsert' and payload['dc_type'] == 'CRM_CONTACT'
+            for path, payload in payloads
+        )
+        assert any(
+            path == '/partner-upsert' and payload['dc_type'] == 'CRM_ORGANISATION'
+            for path, payload in payloads
+        )
+
+    def test_anchor_write_echo_guard_stays_silent(self):
+        partner = self.env['res.partner'].create({'name': 'Anchored person'})
+        with patch(
+            'odoo.addons.evie_base.models.evie_webhook.EvieWebhook.post',
+            return_value=(True, 'accepted'),
+        ) as post:
+            guarded = partner.with_context(evie_skip_phase_event=True)
+            guarded.write({
+                'x_evie_capsule_id': '42',
+                'x_evie_last_synced': fields.Datetime.now(),
+            })
+            guarded.evie_notify_partner_upsert()
+
+        post.assert_not_called()
+        self.assertEqual(partner.x_evie_capsule_id, '42')
+
+    def test_notification_failure_does_not_roll_back_partner_edit(self):
+        partner = self.env['res.partner'].create({'name': 'Before'})
+        with patch(
+            'odoo.addons.evie_base.models.evie_webhook.EvieWebhook.post',
+            return_value=(False, 'unavailable'),
+        ):
+            partner.write({'name': 'After'})
+            partner.evie_notify_partner_upsert()
+
+        self.assertEqual(partner.name, 'After')
+        self.assertTrue(self.env['mail.activity'].search_count([
+            ('res_model', '=', 'res.partner'),
+            ('res_id', '=', partner.id),
+        ]))

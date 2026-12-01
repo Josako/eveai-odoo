@@ -6,7 +6,7 @@ method because Odoo 19 restricts ``ir.model`` read access to
 administrator-level groups.
 """
 
-from odoo.addons.evie_base.models.evie_health import EXPECTED_FIELDS
+from odoo.addons.evie_base.models.evie_health import EXPECTED_AUTOMATIONS, EXPECTED_FIELDS
 from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
 
@@ -23,6 +23,15 @@ class TestGetModelIds(TransactionCase):
             EXPECTED_FIELDS['evie_crm']['res.partner'],
             ['x_evie_capsule_id', 'x_evie_last_synced'],
         )
+    def test_partner_automation_health_contract(self):
+        self.assertEqual(
+            EXPECTED_AUTOMATIONS['evie_crm'],
+            ['automation_evie_partner_created', 'automation_evie_partner_updated'],
+        )
+        status = self.health.get_status()
+        self.assertIn('missing_automations', status)
+        self.assertFalse(status['missing_automations'].get('evie_crm'))
+
     def test_resolves_requested_models_only(self):
         result = self.health.get_model_ids(['res.partner', 'res.users'])
         self.assertEqual(set(result), {'res.partner', 'res.users'})

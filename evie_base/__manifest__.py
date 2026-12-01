@@ -1,6 +1,6 @@
 {
     'name': 'Evie Base',
-    'version': '19.0.1.56.0',
+    'version': '19.0.1.57.0',
     'category': 'Technical',
     'summary': 'Base layer for the Ask Eve AI (Evie) integration: conventions, settings and health surface',
     'description': """
@@ -8,6 +8,10 @@ Evie Base
 =========
 
 Foundation module for all Evie (Ask Eve AI) Odoo modules.
+
+* Partner inbound health contract (19.0.1.57.0): the health surface also
+  reports missing partner create/write automation rules required for
+  historical and webhook-driven bidirectional reconciliation.
 
 * Partner anchor health contract (19.0.1.56.0,
   contact-organisation-sync-problem): the health surface reports the

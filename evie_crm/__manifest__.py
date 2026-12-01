@@ -1,6 +1,6 @@
 {
     'name': 'Evie CRM',
-    'version': '19.0.1.47.0',
+    'version': '19.0.1.48.0',
     'category': 'Sales/CRM',
     'summary': 'Evie (Ask Eve AI) CRM integration: phase mapping, anchor fields and automation',
     'description': """
@@ -8,6 +8,11 @@ Evie CRM
 ========
 
 Everything Evie adds to Odoo CRM:
+
+* Bidirectional partner reconciliation (19.0.1.48.0): person/company create,
+  mirrored-write and archive/unarchive automations send upsert hints through
+  the shared authenticated webhook helper. Echo-guarded anchor writes stay
+  silent and notification failures schedule follow-up without rollback.
 
 * Contact and organisation partner anchors (19.0.1.47.0,
   contact-organisation-sync-problem): unique ``x_evie_capsule_id`` and
@@ -182,6 +187,7 @@ same map.
         'data/evie_activity_type_map_data.xml',
         'data/evie_activity_outcome_data.xml',
         'data/evie_automations.xml',
+        'data/evie_partner_automations.xml',
         'views/evie_phase_stage_map_views.xml',
         'views/evie_activity_type_map_views.xml',
         'views/mail_activity_views.xml',
