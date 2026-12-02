@@ -451,12 +451,10 @@ class CrmLead(models.Model):
             phase = mapping.phase_for_stage(lead.stage_id.id)
             if not phase:
                 # Visible signal, not a silent drop.
-                lead.activity_schedule(
-                    'mail.mail_activity_data_todo',
-                    user_id=lead.user_id.id or self.env.user.id,
-                    note=_("Evie: stage '%s' has no entry in the phase mapping "
-                           "(Evie ▸ Configuration ▸ Phase Mapping). The Evie "
-                           "phase was not updated.") % lead.stage_id.name,
+                lead.evie_schedule_sync_warning(
+                    _("Evie: stage '%s' has no entry in the phase mapping "
+                      "(Evie ▸ Configuration ▸ Phase Mapping). The Evie "
+                      "phase was not updated.") % lead.stage_id.name,
                 )
                 continue
 
@@ -503,11 +501,9 @@ class CrmLead(models.Model):
             }
             ok, detail = self.env['evie.webhook'].post('/lead-upsert', payload)
             if not ok and detail != 'not_configured':
-                lead.activity_schedule(
-                    'mail.mail_activity_data_todo',
-                    user_id=lead.user_id.id or self.env.user.id,
-                    note=_("Evie: notifying the lead change failed (%s). "
-                           "Evie may be out of sync for this record.") % detail,
+                lead.evie_schedule_sync_warning(
+                    _("Evie: notifying the lead change failed (%s). "
+                      "Evie may be out of sync for this record.") % detail,
                 )
 
     def _merge_opportunity(self, *args, **kwargs):
@@ -539,11 +535,9 @@ class CrmLead(models.Model):
             'merged_odoo_lead_ids': sorted(merged_away_ids),
         })
         if not ok and detail != 'not_configured':
-            survivor.activity_schedule(
-                'mail.mail_activity_data_todo',
-                user_id=survivor.user_id.id or self.env.user.id,
-                note=_("Evie: reporting the merge of records %s failed (%s). "
-                       "Evie may be out of sync for the merged records.")
+            survivor.evie_schedule_sync_warning(
+                _("Evie: reporting the merge of records %s failed (%s). "
+                  "Evie may be out of sync for the merged records.")
                 % (sorted(merged_away_ids), detail),
             )
         return survivor
@@ -559,9 +553,22 @@ class CrmLead(models.Model):
         }
         ok, detail = self.env['evie.webhook'].post('/stage-change', payload)
         if not ok and detail != 'not_configured':
-            self.activity_schedule(
-                'mail.mail_activity_data_todo',
-                user_id=self.user_id.id or self.env.user.id,
-                note=_("Evie: notifying the phase change to '%s' failed (%s). "
-                       "Evie may be out of sync for this record.") % (phase, detail),
+            self.evie_schedule_sync_warning(
+                _("Evie: notifying the phase change to '%s' failed (%s). "
+                  "Evie may be out of sync for this record.") % (phase, detail),
             )
+
+    def evie_schedule_sync_warning(self, note):
+        """To-do when an Evie notify fails, without notifying that to-do back.
+
+        The activity-upsert automation calls Evie on every new lead activity.
+        Scheduling the warning through the normal path makes a failed notify
+        create another activity, which fails again, until the user's save
+        times out and the lead is never stored.
+        """
+        self.ensure_one()
+        self.with_context(evie_skip_activity_event=True).activity_schedule(
+            'mail.mail_activity_data_todo',
+            user_id=self.user_id.id or self.env.user.id,
+            note=note,
+        )

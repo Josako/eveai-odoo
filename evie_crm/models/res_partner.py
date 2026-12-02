@@ -53,6 +53,26 @@ class ResPartner(models.Model):
         self.ensure_one()
         return evie_open_action(self.env, kind, reference)
 
+    def action_evie_add_lead(self):
+        """Header button on the Linked leads table: Odoo's lead form, pre-filled."""
+        self.ensure_one()
+        view = self.env.ref('crm.crm_lead_view_form')
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('New lead'),
+            'res_model': 'crm.lead',
+            'view_mode': 'form',
+            'views': [(view.id, 'form')],
+            'target': 'new',
+            'context': {
+                'default_partner_id': self.id,
+                'default_type': 'lead',
+                'default_contact_name': self.name if not self.is_company else False,
+                'default_email_from': self.email,
+                'default_phone': self.phone,
+            },
+        }
+
     def evie_notify_partner_upsert(self):
         """Send person/company upsert hints without risking the user transaction."""
         if self.env.context.get(EVIE_SYNC_CONTEXT_KEY):

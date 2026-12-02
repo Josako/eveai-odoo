@@ -267,12 +267,12 @@ class MailActivity(models.Model):
             }
             ok, detail = self.env['evie.webhook'].post('/activity-upsert', payload)
             if not ok and detail != 'not_configured':
-                leads.browse(activity.res_id).activity_schedule(
-                    'mail.mail_activity_data_todo',
-                    user_id=activity.user_id.id or self.env.user.id,
-                    note=_("Evie: notifying the activity change failed (%s). "
-                           "Evie may be out of sync for this activity.") % detail,
-                )
+                lead = leads.browse(activity.res_id).exists()
+                if lead:
+                    lead.evie_schedule_sync_warning(
+                        _("Evie: notifying the activity change failed (%s). "
+                          "Evie may be out of sync for this activity.") % detail,
+                    )
 
     def evie_notify_unlinked(self):
         """Notify Evie that activities are about to be unlinked (cancel).
@@ -298,9 +298,7 @@ class MailActivity(models.Model):
                 # The activity is being deleted; anchor the warning on the lead.
                 lead = leads.browse(activity.res_id).exists()
                 if lead:
-                    lead.activity_schedule(
-                        'mail.mail_activity_data_todo',
-                        user_id=lead.user_id.id or self.env.user.id,
-                        note=_("Evie: notifying the activity deletion failed (%s). "
-                               "Evie may keep a cancelled activity as open.") % detail,
+                    lead.evie_schedule_sync_warning(
+                        _("Evie: notifying the activity deletion failed (%s). "
+                          "Evie may keep a cancelled activity as open.") % detail,
                     )
