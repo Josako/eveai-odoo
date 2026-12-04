@@ -32,6 +32,46 @@ class TestResPartnerAnchor(TransactionCase):
         self.assertTrue(hasattr(partner_model, '_x_evie_capsule_id_uniq'))
         self.assertTrue(callable(getattr(partner_model, 'action_evie_open', None)))
 
+    def test_lead_created_from_partner_tab_links_back_to_partner(self):
+        """Creating a lead through the Linked leads table sets partner_id."""
+        partner = self.env['res.partner'].create({'name': 'Lead owner'})
+        with patch(
+            'odoo.addons.evie_base.models.evie_webhook.EvieWebhook.post',
+            return_value=(True, 'accepted'),
+        ):
+            partner.write({
+                'x_evie_lead_ids': [(0, 0, {'name': 'Created from partner'})],
+            })
+
+        self.assertEqual(len(partner.x_evie_lead_ids), 1)
+        lead = partner.x_evie_lead_ids
+        self.assertEqual(lead.name, 'Created from partner')
+        self.assertEqual(lead.partner_id, partner)
+
+    def test_partner_form_lead_table_uses_header_add_button(self):
+        view = self.env.ref('evie_crm.view_partner_form_inherit_evie')
+        arch = view.arch_db
+        self.assertIn('name="x_evie_lead_ids"', arch)
+        self.assertIn('name="action_evie_add_lead"', arch)
+        self.assertIn('<list create="0" delete="0">', arch)
+
+    def test_action_evie_add_lead_prefills_partner(self):
+        partner = self.env['res.partner'].create({
+            'name': 'Ada Person', 'email': 'ada@example.com', 'phone': '+32 470 00 00 00',
+        })
+        action = partner.action_evie_add_lead()
+        self.assertEqual(action['res_model'], 'crm.lead')
+        self.assertEqual(action['target'], 'new')
+        standard = self.env.ref('crm.crm_lead_view_form')
+        self.assertEqual(action['views'], [(standard.id, 'form')])
+        ctx = action['context']
+        self.assertEqual(ctx['default_partner_id'], partner.id)
+        self.assertEqual(ctx['default_contact_name'], 'Ada Person')
+        self.assertEqual(ctx['default_email_from'], 'ada@example.com')
+
+        company = self.env['res.partner'].create({'name': 'Acme', 'is_company': True})
+        self.assertFalse(company.action_evie_add_lead()['context']['default_contact_name'])
+
     def test_action_evie_open_refuses_empty_capsule(self):
         partner = self.env['res.partner'].create({'name': 'No capsule yet'})
         with self.assertRaises(Exception):

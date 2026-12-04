@@ -16,8 +16,9 @@ Everything Evie adds to Odoo CRM:
 
 * Partner Evie tab and Contacts/Customers browse (19.0.1.49.0): Company /
   Person on the shared list and kanban cards, and an Evie notebook page
-  with LinkedIn URL, linked leads/opportunities via ``partner_id``, Evie
-  Capsule ID (open-in-Evie) and last-synced. LinkedIn is watched by the
+  with LinkedIn URL, linked leads/opportunities via ``partner_id`` (new
+  leads can be created straight from the table), Evie Capsule ID
+  (open-in-Evie) and last-synced. LinkedIn is watched by the
   partner upsert automation (CRM_CONTACT / CRM_ORGANISATION mapping).
 
 * Bidirectional partner reconciliation (19.0.1.48.0): person/company create,
