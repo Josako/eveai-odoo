@@ -1,6 +1,6 @@
 {
     'name': 'Evie CRM',
-    'version': '19.0.1.49.0',
+    'version': '19.0.1.50.0',
     'category': 'Sales/CRM',
     'summary': 'Evie (Ask Eve AI) CRM integration: phase mapping, anchor fields and automation',
     'description': """
@@ -8,6 +8,11 @@ Evie CRM
 ========
 
 Everything Evie adds to Odoo CRM:
+
+* CRM Fact review (19.0.1.50.0): outcome-specific consolidation chatter,
+  durable review links and a tokenised Evie popup for every Odoo user with
+  write access to the lead. Read-only action identity and ChangeSet metadata
+  prevent unrelated actions from republishing earlier review work.
 
 * Partner Evie tab and Contacts/Customers browse (19.0.1.49.0): Company /
   Person on the shared list and kanban cards, and an Evie notebook page
@@ -203,6 +208,7 @@ same map.
     ],
     'assets': {
         'web.assets_backend': [
+            'evie_crm/static/src/js/evie_crm_fact_review.js',
             'evie_crm/static/src/js/evie_pipeline_kanban.js',
             'evie_crm/static/src/xml/evie_pipeline_kanban.xml',
         ],

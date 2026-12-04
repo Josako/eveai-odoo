@@ -100,4 +100,6 @@ EVIE_OPEN_KINDS = {
     # Document picker popup (odoo-capsule-document-linking): the reference
     # is the capsule the picked document gets linked to.
     'document_picker': 'capsule_id',
+    # CRM Fact review popup: the driving lead capsule is supplied separately.
+    'change_set': 'change_set_id',
 }

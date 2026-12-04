@@ -23,6 +23,7 @@ odoo-capture-card-view so mirror models resolve the same kinds).
 
 import logging
 
+from markupsafe import Markup, escape
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL
@@ -32,6 +33,7 @@ from odoo.addons.evie_base.consts import (
     EVIE_PHASE_SELECTION,
     EVIE_PHASES,
 )
+from odoo.addons.evie_crm.review_feedback import build_crm_fact_review_link
 
 _logger = logging.getLogger(__name__)
 
@@ -267,6 +269,24 @@ class CrmLead(models.Model):
         readonly=True,
         help="Result message of the last finished Evie action.",
     )
+    x_evie_action_type = fields.Char(
+        string='Evie Action Type',
+        copy=False,
+        readonly=True,
+        help="Configured type of the running or last completed Evie action.",
+    )
+    x_evie_action_change_set_id = fields.Char(
+        string='Evie Action ChangeSet ID',
+        copy=False,
+        readonly=True,
+        help="ChangeSet created by the current action result, if any.",
+    )
+    x_evie_action_change_set_count = fields.Integer(
+        string='Evie Action ChangeSet Proposal Count',
+        copy=False,
+        readonly=True,
+        help="Number of new review proposals created by the current action.",
+    )
 
     # Lead pipeline board (19.0.1.5.0, odoo-lead-pipeline-board). Colour index
     # for the kanban card strip and score badge, derived from the
@@ -367,9 +387,11 @@ class CrmLead(models.Model):
             done |= lead
             message = lead.x_evie_action_message or ''
             if status == 'DONE':
-                body = _("Evie action finished: %s") % message
+                text = _("Evie action finished: %s") % message
             else:
-                body = _("Evie action failed: %s") % message
+                text = _("Evie action failed: %s") % message
+            review_link = build_crm_fact_review_link(lead, _("Review changes"))
+            body = Markup('<p>{}</p>{}').format(escape(text), review_link)
             lead.message_post(body=body, subtype_xmlid='mail.mt_note')
         if done:
             self.env['evie.refresh']._notify_changed(

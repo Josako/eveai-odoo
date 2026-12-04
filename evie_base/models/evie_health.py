@@ -78,6 +78,10 @@ EXPECTED_FIELDS = {
             # Action lifecycle (evie_crm 19.0.1.4.0, odoo-capsule-actions)
             'x_evie_action_status',
             'x_evie_action_message',
+            # CRM review result (evie_crm 19.0.1.50.0)
+            'x_evie_action_type',
+            'x_evie_action_change_set_id',
+            'x_evie_action_change_set_count',
             # Mirrored language (evie_crm 19.0.1.13.0, crm-sync-polish)
             'x_evie_language',
             # Dynamic preferred outreach destination (landing-page-improvement)
