@@ -10,8 +10,12 @@
                  odoo-capsule-actions): the document reference fields on the
                  Evie tab already open them via the evie_link widget — one
                  clear place beats two. -->
-            <xpath expr="//notebook" position="inside">
-                <page string="Evie" name="evie">
+            <!-- Evie copilot (odoo-evie-copilot): everything Evie sits in
+                 the side panel next to the sheet instead of a notebook tab.
+                 Placed after the sheet, before the chatter; evie_base
+                 compiles div.o_evie_copilot into the panel component. -->
+            <xpath expr="//sheet" position="after">
+                <div class="o_evie_copilot" name="evie_copilot">
                     <!-- Evie actions (19.0.1.4.0, odoo-capsule-actions): the
                          widget discovers the configured CRM_LEAD actions
                          live from Evie; x_evie_action_status doubles as the
@@ -126,7 +130,7 @@
                             <field name="x_evie_last_synced" readonly="1"/>
                         </group>
                     </group>
-                </page>
+                </div>
             </xpath>
         </field>
     </record>

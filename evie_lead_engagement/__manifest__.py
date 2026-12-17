@@ -1,6 +1,6 @@
 {
     'name': 'Evie Lead Engagement',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Sales/CRM',
     'summary': 'Local mirrors for Evie lead engagement plans and canonical customer knowledge',
     'description': """

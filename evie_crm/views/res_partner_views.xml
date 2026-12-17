@@ -31,14 +31,15 @@
         </field>
     </record>
 
-    <!-- Evie notebook page on the partner form (mirrors the lean lead Evie tab). -->
+    <!-- Evie copilot on the partner form (odoo-evie-copilot): the side panel
+         next to the sheet, like on the lead, instead of a notebook tab. -->
     <record id="view_partner_form_inherit_evie" model="ir.ui.view">
         <field name="name">res.partner.form.inherit.evie</field>
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//notebook" position="inside">
-                <page string="Evie" name="evie">
+            <xpath expr="//sheet" position="after">
+                <div class="o_evie_copilot" name="evie_copilot">
                     <group name="evie_context" class="o_evie_card">
                         <group string="Profile" name="evie_profile">
                             <field name="x_evie_linkedin_url" widget="url"
@@ -81,7 +82,7 @@
                             <field name="x_evie_last_synced" readonly="1"/>
                         </group>
                     </group>
-                </page>
+                </div>
             </xpath>
         </field>
     </record>

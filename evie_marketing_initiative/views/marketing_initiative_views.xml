@@ -56,12 +56,6 @@
                             <field name="roi" class="o_evie_kpi__value"/>
                         </div>
                     </div>
-                    <group string="Actions" name="evie_actions" class="o_evie_card"
-                           colspan="2" invisible="not capsule_id">
-                        <field name="sync_state" nolabel="1" colspan="2"
-                               widget="evie_actions"
-                               options="{'capsule_type': 'MARKETING_INITIATIVE', 'capsule_id_field': 'capsule_id'}"/>
-                    </group>
                     <group class="o_evie_card">
                         <group string="Definition">
                             <field name="code"/>
@@ -187,26 +181,35 @@
                                 </group>
                             </group>
                         </page>
-                        <page string="Evie" name="evie">
-                            <group string="Synchronisation" name="evie_sync"
-                                   class="o_evie_card o_evie_card--muted">
-                                <group>
-                                    <field name="capsule_id" widget="evie_link"
-                                           invisible="not capsule_id"
-                                           options="{'kind': 'capsule'}"/>
-                                    <field name="capsule_version"
-                                           invisible="not capsule_id"/>
-                                </group>
-                                <group>
-                                    <field name="sync_state" widget="badge"/>
-                                    <field name="last_sync_date"
-                                           invisible="not capsule_id"/>
-                                    <field name="local_dirty"/>
-                                </group>
-                            </group>
-                        </page>
                     </notebook>
                 </sheet>
+                <!-- Evie copilot (odoo-evie-copilot): Evie actions and the
+                     synchronisation details in the side panel next to the
+                     sheet, instead of an Evie tab. -->
+                <div class="o_evie_copilot" name="evie_copilot">
+                    <group string="Actions" name="evie_actions" class="o_evie_card"
+                           colspan="2" invisible="not capsule_id">
+                        <field name="sync_state" nolabel="1" colspan="2"
+                               widget="evie_actions"
+                               options="{'capsule_type': 'MARKETING_INITIATIVE', 'capsule_id_field': 'capsule_id'}"/>
+                    </group>
+                    <group string="Synchronisation" name="evie_sync"
+                           class="o_evie_card o_evie_card--muted">
+                        <group>
+                            <field name="capsule_id" widget="evie_link"
+                                   invisible="not capsule_id"
+                                   options="{'kind': 'capsule'}"/>
+                            <field name="capsule_version"
+                                   invisible="not capsule_id"/>
+                        </group>
+                        <group>
+                            <field name="sync_state" widget="badge"/>
+                            <field name="last_sync_date"
+                                   invisible="not capsule_id"/>
+                            <field name="local_dirty"/>
+                        </group>
+                    </group>
+                </div>
                 <chatter/>
             </form>
         </field>

@@ -1,0 +1,296 @@
+// Evie copilot side panel (odoo-evie-copilot). See evie_copilot.js for the
+// three frames: docked column (XXL), drawer (narrower), inline (dialogs).
+
+$o-evie-copilot-purple: #99498f;
+$o-evie-copilot-width: 380px;
+$o-evie-copilot-rail: 2.75rem;
+$o-evie-copilot-duration: 240ms;
+$o-evie-copilot-easing: cubic-bezier(0.2, 0, 0, 1);
+
+.o_evie_copilot {
+    --o-evie-copilot-top: 0px;
+    background-color: $o-view-background-color;
+
+    // ---- Docked column (XXL): the far right of the form, after the chatter.
+    // Only the column's width animates; the panel inside keeps its full
+    // width throughout, so its content never re-wraps while it slides, and
+    // the sheet and chatter narrow or widen smoothly alongside it.
+    &.o_evie_copilot--docked {
+        position: relative;
+        order: 1;
+        flex: 0 0 auto;
+        height: 100%;
+        width: $o-evie-copilot-rail;
+        overflow: hidden;
+        border-left: 1px solid $border-color;
+        transition: width $o-evie-copilot-duration $o-evie-copilot-easing;
+
+        &.is-open {
+            width: $o-evie-copilot-width;
+        }
+
+        .o_evie_copilot__panel {
+            width: $o-evie-copilot-width - 1px;
+            height: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        .o_evie_copilot__launcher {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 3;
+            width: $o-evie-copilot-rail;
+            padding: 0.75rem 0;
+            flex-direction: column;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+        }
+        .o_evie_copilot__launcher-label {
+            writing-mode: vertical-rl;
+        }
+    }
+
+    // ---- Drawer (below XXL): an edge button, then a panel sliding in over
+    // the right edge.
+    &.o_evie_copilot--drawer {
+        background: transparent;
+
+        .o_evie_copilot__panel {
+            position: fixed;
+            top: var(--o-evie-copilot-top);
+            right: 0;
+            bottom: 0;
+            z-index: $zindex-modal-backdrop + 1;
+            width: $o-evie-copilot-width + 40px;
+            max-width: 100vw;
+            overflow-x: hidden;
+            overflow-y: auto;
+            background-color: $o-view-background-color;
+            border-left: 1px solid $border-color;
+            box-shadow: -8px 0 24px rgba(15, 23, 42, 0.12);
+            transform: translateX(100%);
+            transition: transform $o-evie-copilot-duration $o-evie-copilot-easing,
+                visibility 0s linear $o-evie-copilot-duration;
+        }
+        &.is-open .o_evie_copilot__panel {
+            transform: none;
+            transition: transform $o-evie-copilot-duration $o-evie-copilot-easing;
+        }
+
+        .o_evie_copilot__launcher {
+            position: fixed;
+            right: 0;
+            top: 9rem;
+            z-index: $zindex-dropdown;
+            flex-direction: column;
+            padding: 0.6rem 0.4rem;
+            border: 1px solid $border-color;
+            border-right: 0;
+            border-radius: $border-radius-lg 0 0 $border-radius-lg;
+            background: $o-view-background-color;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+        }
+        .o_evie_copilot__launcher-label {
+            writing-mode: vertical-rl;
+        }
+    }
+
+    // ---- Open / closed, shared by the docked column and the drawer.
+    // Closing: the panel fades, then turns invisible (out of the tab order)
+    // once the slide has finished; the launcher fades back in. Opening runs
+    // the other way round, without delays.
+    &.o_evie_copilot--docked,
+    &.o_evie_copilot--drawer {
+        .o_evie_copilot__launcher {
+            transition: opacity $o-evie-copilot-duration $o-evie-copilot-easing;
+        }
+        &.is-open .o_evie_copilot__launcher {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 120ms ease-out, visibility 0s linear 120ms;
+        }
+    }
+    &.o_evie_copilot--docked {
+        .o_evie_copilot__panel {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 120ms ease-out, visibility 0s linear $o-evie-copilot-duration;
+        }
+        &.is-open .o_evie_copilot__panel {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 180ms ease-in 60ms;
+        }
+    }
+    &.o_evie_copilot--drawer:not(.is-open) .o_evie_copilot__panel {
+        visibility: hidden;
+    }
+
+    // ---- Inline section (dialogs)
+    &.o_evie_copilot--inline {
+        margin-top: 1rem;
+        border-top: 1px solid $border-color;
+    }
+
+    // ---- Shared pieces
+    .o_evie_copilot__launcher {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: $o-evie-copilot-purple;
+        font-weight: 600;
+        font-size: 0.8rem;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+
+        .o_evie_icon {
+            width: 1.4em;
+            height: 1.4em;
+        }
+        &:hover {
+            background-color: rgba($o-evie-copilot-purple, 0.06);
+        }
+        &:focus-visible {
+            outline: 2px solid $o-evie-copilot-purple;
+            outline-offset: -2px;
+        }
+    }
+
+    .o_evie_copilot__header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.65rem 0.75rem 0.65rem 1rem;
+        background-color: $o-view-background-color;
+        border-bottom: 1px solid $border-color;
+
+        .o_evie_icon {
+            width: 1.3em;
+            height: 1.3em;
+        }
+    }
+
+    .o_evie_copilot__title {
+        flex: 1 1 auto;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .o_evie_copilot__close {
+        padding: 0.15rem 0.45rem;
+        color: $text-muted;
+
+        &:hover {
+            color: $o-evie-copilot-purple;
+        }
+    }
+
+    .o_evie_copilot__body {
+        padding: 0.75rem 1rem 1.5rem;
+    }
+
+    // The panel is one narrow column: every group stacks to full width
+    // instead of Odoo's two side-by-side columns, and labels sit above
+    // their values so long labels never squeeze the value.
+    .o_evie_copilot__body {
+        .o_group {
+            margin-top: 0;
+            margin-bottom: 0;
+        }
+        .o_group > .o_inner_group,
+        .o_group > [class*="col-"] {
+            flex: 0 0 100%;
+            width: 100%;
+            max-width: 100%;
+        }
+        // Odoo lays an inner group out as a label | value grid; in a panel
+        // this narrow that leaves the value too little room, so each label
+        // sits above its value instead.
+        .o_inner_group.grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            margin-bottom: 0.25rem;
+
+            > .o_cell {
+                width: 100%;
+                max-width: 100%;
+                margin-bottom: 0.6rem;
+            }
+            > .o_wrap_label,
+            > .o_cell.o_wrap_label {
+                margin-bottom: 0.15rem;
+                padding-bottom: 0;
+            }
+        }
+        .o_evie_card {
+            margin-left: 0;
+            margin-right: 0;
+        }
+        .o_evie_card + .o_evie_card {
+            margin-top: 0.75rem;
+        }
+    }
+}
+
+.o_evie_copilot__backdrop {
+    position: fixed;
+    top: var(--o-evie-copilot-top, 0);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: $zindex-modal-backdrop;
+    background-color: rgba(15, 23, 42, 0.18);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity $o-evie-copilot-duration $o-evie-copilot-easing,
+        visibility 0s linear $o-evie-copilot-duration;
+
+    &.is-open {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity $o-evie-copilot-duration $o-evie-copilot-easing;
+    }
+}
+
+// Respect the system "reduce motion" setting: open and close instantly.
+@media (prefers-reduced-motion: reduce) {
+    .o_evie_copilot,
+    .o_evie_copilot .o_evie_copilot__panel,
+    .o_evie_copilot .o_evie_copilot__launcher,
+    .o_evie_copilot__backdrop {
+        transition: none !important;
+    }
+}
+
+// A row of quiet link buttons in the copilot (e.g. the lead's Evie Meetings
+// and Calls lists), each with its count in front of the label.
+.o_evie_copilot .o_evie_copilot_links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .o_evie_copilot_links__count {
+        font-weight: 600;
+    }
+}
+
+// The drawer panel takes focus when it opens; the panel itself needs no
+// focus ring (its controls keep theirs).
+.o_evie_copilot__panel:focus {
+    outline: none;
+}

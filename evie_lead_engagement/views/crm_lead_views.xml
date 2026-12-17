@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Engagement in the lead's Evie copilot (odoo-evie-copilot): the
+         intention and customer knowledge sit with the rest of Evie in the
+         side panel, right after the qualification and documents, instead of
+         a separate notebook tab. -->
     <record id="crm_lead_view_form_evie_engagement" model="ir.ui.view">
         <field name="name">crm.lead.form.evie.engagement</field>
         <field name="model">crm.lead</field>
-        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="inherit_id" ref="evie_crm.crm_lead_view_form_inherit_evie"/>
         <field name="arch" type="xml">
-            <page name="evie" position="after">
-                <page string="Engagement" name="evie_engagement">
-                    <field name="engagement_plan_ids" widget="evie_engagement_overview"/>
-                </page>
-            </page>
+            <xpath expr="//group[@name='evie_context']" position="after">
+                <group string="Engagement" name="evie_engagement"
+                       class="o_evie_card" colspan="2">
+                    <field name="engagement_plan_ids" nolabel="1" colspan="2"
+                           widget="evie_engagement_overview"/>
+                </group>
+            </xpath>
         </field>
     </record>
 </odoo>

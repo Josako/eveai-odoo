@@ -1,6 +1,6 @@
 {
     'name': 'Evie CRM',
-    'version': '19.0.1.50.0',
+    'version': '19.0.1.51.0',
     'category': 'Sales/CRM',
     'summary': 'Evie (Ask Eve AI) CRM integration: phase mapping, anchor fields and automation',
     'description': """
@@ -8,6 +8,11 @@ Evie CRM
 ========
 
 Everything Evie adds to Odoo CRM:
+
+* Evie copilot (19.0.1.51.0, odoo-evie-copilot): the lead and contact
+  Evie tabs move into the Evie side panel next to the sheet — actions,
+  personal links, qualification, documents, consent and the open-in-Evie
+  links, in the same order.
 
 * CRM Fact review (19.0.1.50.0): outcome-specific consolidation chatter,
   durable review links and a tokenised Evie popup for every Odoo user with

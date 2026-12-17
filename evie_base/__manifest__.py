@@ -1,6 +1,6 @@
 {
     'name': 'Evie Base',
-    'version': '19.0.1.58.0',
+    'version': '19.0.1.59.0',
     'category': 'Technical',
     'summary': 'Base layer for the Ask Eve AI (Evie) integration: conventions, settings and health surface',
     'description': """
@@ -8,6 +8,13 @@ Evie Base
 =========
 
 Foundation module for all Evie (Ask Eve AI) Odoo modules.
+
+* Evie copilot (19.0.1.59.0, odoo-evie-copilot): ``div.o_evie_copilot``
+  after a form's sheet becomes a side panel holding everything Evie for the
+  record — docked next to the sheet on wide screens (collapsible, remembered
+  per browser), a drawer from the right edge on narrower ones, an inline
+  section in dialogs. Its content is ordinary form arch, so fields keep
+  loading and saving as before. Replaces the Evie notebook tabs.
 
 * Partner LinkedIn health contract (19.0.1.58.0): expect
   ``res.partner.x_evie_linkedin_url`` from ``evie_crm`` so the partner Evie
@@ -182,6 +189,9 @@ This module contains no business logic itself; vertical modules
             'evie_base/static/src/xml/evie_capsule_urls.xml',
             'evie_base/static/src/js/evie_brand_header.js',
             'evie_base/static/src/xml/evie_brand_header.xml',
+            'evie_base/static/src/scss/evie_copilot.scss',
+            'evie_base/static/src/js/evie_copilot.js',
+            'evie_base/static/src/xml/evie_copilot.xml',
             'evie_base/static/src/js/evie_personal_link_field.js',
             'evie_base/static/src/xml/evie_personal_link_field.xml',
             'evie_base/static/src/js/evie_outreach_destination_field.js',
