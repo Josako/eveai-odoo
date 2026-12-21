@@ -1,34 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Evie Meetings and Calls (odoo-evie-copilot): the lead's Meeting and
-         Call activities, planned and done, in a searchable list instead of
-         scrolling the chatter. Two buttons in the lead's Evie copilot, with
-         the rest of Evie, rather than smart buttons in the button box.
-         Named apart from CRM's own "Meetings" button (calendar events). -->
-    <record id="crm_lead_view_form_evie_meetings" model="ir.ui.view">
-        <field name="name">crm.lead.form.evie.meetings</field>
-        <field name="model">crm.lead</field>
-        <field name="inherit_id" ref="evie_crm.crm_lead_view_form_inherit_evie"/>
-        <field name="arch" type="xml">
-            <xpath expr="//group[@name='evie_actions']" position="after">
-                <div name="evie_meetings" class="o_evie_copilot_links"
-                     invisible="not x_evie_meeting_count and not x_evie_call_count">
-                    <button name="action_evie_meetings" type="object"
-                            class="btn btn-secondary btn-sm" icon="fa-microphone"
-                            invisible="not x_evie_meeting_count">
-                        <field name="x_evie_meeting_count" class="o_evie_copilot_links__count"/>
-                        <span>Evie Meetings</span>
-                    </button>
-                    <button name="action_evie_calls" type="object"
-                            class="btn btn-secondary btn-sm" icon="fa-phone"
-                            invisible="not x_evie_call_count">
-                        <field name="x_evie_call_count" class="o_evie_copilot_links__count"/>
-                        <span>Calls</span>
-                    </button>
-                </div>
-            </xpath>
-        </field>
-    </record>
+    <!-- The Evie Meetings / Calls buttons sat in the lead's Evie copilot,
+         which moved to the Evie Copilot browser extension
+         (odoo-copilot-extension, 19.0.1.9.0); the meeting window still opens
+         from the activity in the lead's chatter. The list below stays for
+         action_evie_meetings / action_evie_calls. -->
 
     <!-- A row opens the meeting window, not the activity form. -->
     <record id="mail_activity_view_list_evie_meetings" model="ir.ui.view">

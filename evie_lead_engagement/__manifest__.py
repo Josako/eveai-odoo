@@ -1,6 +1,6 @@
 {
     'name': 'Evie Lead Engagement',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'category': 'Sales/CRM',
     'summary': 'Local mirrors for Evie lead engagement plans and canonical customer knowledge',
     'description': """
@@ -25,7 +25,6 @@ users and consolidation runs never become editable Odoo business objects.
         'views/lead_engagement_plan_views.xml',
         'views/lead_knowledge_item_views.xml',
         'views/evie_engagement_menus.xml',
-        'views/crm_lead_views.xml',
     ],
     'assets': {
         'web.assets_backend': [

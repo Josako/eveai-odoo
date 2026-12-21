@@ -1,6 +1,6 @@
 {
     'name': 'Evie Base',
-    'version': '19.0.1.59.0',
+    'version': '19.0.1.60.0',
     'category': 'Technical',
     'summary': 'Base layer for the Ask Eve AI (Evie) integration: conventions, settings and health surface',
     'description': """
@@ -8,6 +8,17 @@ Evie Base
 =========
 
 Foundation module for all Evie (Ask Eve AI) Odoo modules.
+
+* Evie copilot removed (19.0.1.60.0, odoo-copilot-extension): no Odoo form
+  uses the side panel any more (lead, contact and marketing initiative moved
+  to the Evie Copilot browser extension), so the panel component, its
+  template and styles are gone. So are the widgets only the lead's panel
+  used: linked URLs (the ``evie.capsule.urls`` server methods stay — the
+  extension calls them from the Odoo page), sent documents
+  (``evie_sent_documents`` + ``evie.sent.documents``), the lead's personal
+  links (``evie_personal_link``; ``evie.personal.link`` keeps the outreach
+  destination choices) and the engagement pill helper. The widgets other
+  forms still use stay.
 
 * Evie copilot (19.0.1.59.0, odoo-evie-copilot): ``div.o_evie_copilot``
   after a form's sheet becomes a side panel holding everything Evie for the
@@ -182,18 +193,8 @@ This module contains no business logic itself; vertical modules
             'evie_base/static/src/xml/evie_actions_field.xml',
             'evie_base/static/src/js/evie_capsule_documents.js',
             'evie_base/static/src/xml/evie_capsule_documents.xml',
-            'evie_base/static/src/js/evie_engagement.js',
-            'evie_base/static/src/js/evie_sent_documents.js',
-            'evie_base/static/src/xml/evie_sent_documents.xml',
-            'evie_base/static/src/js/evie_capsule_urls.js',
-            'evie_base/static/src/xml/evie_capsule_urls.xml',
             'evie_base/static/src/js/evie_brand_header.js',
             'evie_base/static/src/xml/evie_brand_header.xml',
-            'evie_base/static/src/scss/evie_copilot.scss',
-            'evie_base/static/src/js/evie_copilot.js',
-            'evie_base/static/src/xml/evie_copilot.xml',
-            'evie_base/static/src/js/evie_personal_link_field.js',
-            'evie_base/static/src/xml/evie_personal_link_field.xml',
             'evie_base/static/src/js/evie_outreach_destination_field.js',
             'evie_base/static/src/xml/evie_outreach_destination_field.xml',
         ],

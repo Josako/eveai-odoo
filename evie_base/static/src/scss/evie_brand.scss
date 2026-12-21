@@ -597,14 +597,12 @@ $o-evie-lilac: #9c8ae1;
     gap: 0.15rem;
 }
 
-.o_evie_documents__line,
-.o_evie_urls__line {
+.o_evie_documents__line {
     display: flex;
     align-items: stretch;
     gap: 0.4rem;
 
-    .o_evie_documents__item,
-    .o_evie_urls__item {
+    .o_evie_documents__item {
         flex: 1 1 auto;
         min-width: 0;
     }
@@ -612,9 +610,8 @@ $o-evie-lilac: #9c8ae1;
 
 // Row unlink: stretches with the document card so the control reads as
 // part of the row (not a tiny pill beside a multi-line item). Soft muted
-// chrome; danger colour on hover. Shared by linked documents and URLs.
-.o_evie_documents__unlink,
-.o_evie_urls__unlink {
+// chrome; danger colour on hover.
+.o_evie_documents__unlink {
     display: inline-flex;
     flex: 0 0 auto;
     flex-direction: column;
@@ -651,8 +648,7 @@ $o-evie-lilac: #9c8ae1;
     }
 }
 
-.o_evie_documents__unlink-label,
-.o_evie_urls__unlink-label {
+.o_evie_documents__unlink-label {
     white-space: nowrap;
 }
 
@@ -704,14 +700,12 @@ $o-evie-lilac: #9c8ae1;
     font-variant-numeric: tabular-nums;
 }
 
-.o_evie_documents__actions,
-.o_evie_urls__actions {
+.o_evie_documents__actions {
     margin-top: 0.75rem;
 }
 
-// Link document / Link URL: solid Evie purple, white label and icon.
-.o_evie_documents__link,
-.o_evie_urls__link {
+// Link document: solid Evie purple, white label and icon.
+.o_evie_documents__link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -836,199 +830,6 @@ $o-evie-lilac: #9c8ae1;
     margin-top: 0.2rem;
     color: $text-muted;
     opacity: 0.4;
-}
-
-// Shared outreach card chrome (personal links, sent documents, …).
-.o_evie_outreach_item {
-    display: flex;
-    flex: 1 1 auto;
-    align-items: flex-start;
-    gap: 0.6rem;
-    width: 100%;
-    min-width: 0;
-    padding: 0.5rem 0.65rem;
-    border: 1px solid $border-color;
-    border-radius: $border-radius-lg;
-    background: $o-view-background-color;
-}
-
-.o_evie_outreach_icon {
-    flex: 0 0 auto;
-    margin-top: 0.15rem;
-    font-size: 1.15rem;
-    color: $o-evie-purple;
-}
-
-.o_evie_outreach_body {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    gap: 0.1rem;
-    min-width: 0;
-}
-
-.o_evie_outreach_head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
-}
-
-.o_evie_outreach_name {
-    font-weight: 600;
-    overflow-wrap: anywhere;
-}
-
-.o_evie_tag {
-    padding: 0.05rem 0.45rem;
-    border-radius: 1rem;
-    background: rgba($o-evie-purple, 0.1);
-    color: $o-evie-purple;
-    font-size: 0.75rem;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-// Engagement count pill (clicks / views): grey → orange → green.
-.o_evie_count_pill {
-    margin-left: auto;
-    padding: 0.05rem 0.5rem;
-    border-radius: 1rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
-.o_evie_count_pill--none {
-    background: rgba(100, 116, 139, 0.12);
-    color: #64748b;
-}
-
-.o_evie_count_pill--low {
-    background: rgba(234, 88, 12, 0.12);
-    color: #c2410c;
-}
-
-.o_evie_count_pill--high {
-    background: rgba(22, 163, 74, 0.12);
-    color: #15803d;
-}
-
-// Read-only lead history derived from successful email deliveries.
-.o_evie_sent_documents {
-    &__list {
-        display: flex;
-        flex-direction: column;
-        gap: 0.4rem;
-        max-height: 24rem;
-        overflow-y: auto;
-    }
-
-    &__row {
-        display: flex;
-        flex-direction: column;
-        gap: 0.15rem;
-    }
-
-    &__meta {
-        color: $text-muted;
-        font-size: 0.8rem;
-
-        time {
-            margin-left: 0.15rem;
-        }
-    }
-
-    &__history {
-        margin: 0 0.15rem 0.15rem;
-        padding: 0 0.5rem 0.35rem;
-
-        summary {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
-            cursor: pointer;
-            color: $text-muted;
-            font-size: 0.8rem;
-            font-weight: 600;
-            list-style: none;
-
-            &::-webkit-details-marker {
-                display: none;
-            }
-
-            &::before {
-                content: "\f0da"; // fa-caret-right
-                font-family: FontAwesome;
-                font-size: 0.75rem;
-                line-height: 1;
-                transition: transform 0.15s ease;
-            }
-        }
-
-        &[open] > summary::before {
-            transform: rotate(90deg);
-        }
-    }
-
-    &__source {
-        margin: 0.55rem 0 0 0.35rem;
-        padding: 0.45rem 0.55rem;
-        border: 1px solid $border-color;
-        border-radius: $border-radius-lg;
-        background: rgba($o-evie-purple, 0.03);
-    }
-
-    &__source-head {
-        margin-bottom: 0.35rem;
-    }
-
-    &__sends {
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
-    }
-
-    &__send {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 0.35rem 0.55rem;
-        font-size: 0.8rem;
-    }
-
-    &__send-subject {
-        overflow-wrap: anywhere;
-    }
-
-    &__send-when {
-        color: $text-muted;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-    }
-}
-
-// Personal-link list chrome. Cards use shared .o_evie_outreach_* classes;
-// the card itself is not a link — opening it would count as a lead click.
-.o_evie_personal_link__list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-}
-
-.o_evie_personal_link__line {
-    display: flex;
-    align-items: stretch;
-    gap: 0.4rem;
-}
-
-.o_evie_personal_link__url {
-    overflow: hidden;
-    color: $text-muted;
-    font-size: 0.8rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 // evie_link field widget: the reference renders as one clearly clickable
@@ -1289,98 +1090,5 @@ $o-evie-lilac: #9c8ae1;
             color: var(--evie-kanban-brand);
             opacity: 0.95;
         }
-    }
-}
-
-// EvieCapsuleUrls (odoo-lead-linked-urls): external link rows, same card
-// chrome as the linked documents rows; the row unlink and Link URL buttons
-// share the linked documents' rules above.
-.o_evie_urls__list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-}
-
-.o_evie_urls__item {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    width: 100%;
-    padding: 0.5rem 0.65rem;
-    border: 1px solid $border-color;
-    border-radius: $border-radius-lg;
-    background: $o-view-background-color;
-    text-align: left;
-    color: inherit;
-    text-decoration: none;
-    transition: border-color 0.15s, background-color 0.15s;
-
-    &:hover,
-    &:focus-visible {
-        border-color: $o-evie-lilac;
-        background: rgba($o-evie-lilac, 0.06);
-        color: inherit;
-        text-decoration: none;
-    }
-}
-
-.o_evie_urls__icon {
-    flex: 0 0 auto;
-    margin-top: 0.15rem;
-    color: $o-evie-purple;
-}
-
-.o_evie_urls__body {
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-}
-
-.o_evie_urls__head {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    min-width: 0;
-}
-
-.o_evie_urls__name {
-    font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.o_evie_urls__kind {
-    flex: 0 0 auto;
-    padding: 0.1rem 0.45rem;
-    border-radius: 999px;
-    background: rgba($o-evie-lilac, 0.14);
-    border: 1px solid rgba($o-evie-purple, 0.22);
-    color: #334155;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    line-height: 1.2;
-}
-
-.o_evie_urls__meta {
-    color: $text-muted;
-    font-size: 0.75rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.o_evie_urls__open {
-    flex: 0 0 auto;
-    color: $text-muted;
-    font-size: 0.75rem;
-    opacity: 0.45;
-    margin-top: 0.2rem;
-    transition: opacity 0.15s;
-
-    .o_evie_urls__item:hover & {
-        opacity: 1;
     }
 }

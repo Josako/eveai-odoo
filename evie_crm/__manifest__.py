@@ -1,6 +1,6 @@
 {
     'name': 'Evie CRM',
-    'version': '19.0.1.51.0',
+    'version': '19.0.1.52.0',
     'category': 'Sales/CRM',
     'summary': 'Evie (Ask Eve AI) CRM integration: phase mapping, anchor fields and automation',
     'description': """
@@ -8,6 +8,13 @@ Evie CRM
 ========
 
 Everything Evie adds to Odoo CRM:
+
+* Lead and contact copilot move to the browser extension (19.0.1.52.0,
+  odoo-copilot-extension): the lead and contact forms no longer have the
+  Evie side panel; the Evie Copilot browser extension shows the record's
+  Evie phase, actions, LinkedIn address, linked leads, related Evie records,
+  consent and sync next to Odoo instead (its "Add lead" still runs
+  action_evie_add_lead). The x_evie_* fields stay and keep syncing.
 
 * Evie copilot (19.0.1.51.0, odoo-evie-copilot): the lead and contact
   Evie tabs move into the Evie side panel next to the sheet — actions,

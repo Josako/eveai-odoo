@@ -48,12 +48,12 @@ class TestResPartnerAnchor(TransactionCase):
         self.assertEqual(lead.name, 'Created from partner')
         self.assertEqual(lead.partner_id, partner)
 
-    def test_partner_form_lead_table_uses_header_add_button(self):
-        view = self.env.ref('evie_crm.view_partner_form_inherit_evie')
-        arch = view.arch_db
-        self.assertIn('name="x_evie_lead_ids"', arch)
-        self.assertIn('name="action_evie_add_lead"', arch)
-        self.assertIn('<list create="0" delete="0">', arch)
+    def test_partner_form_has_no_evie_panel(self):
+        """The contact's Evie panel moved to the Evie Copilot browser
+        extension (odoo-copilot-extension)."""
+        self.assertFalse(self.env.ref('evie_crm.view_partner_form_inherit_evie', raise_if_not_found=False))
+        arch = self.env['res.partner'].get_view(view_type='form')['arch']
+        self.assertNotIn('o_evie_copilot', arch)
 
     def test_action_evie_add_lead_prefills_partner(self):
         partner = self.env['res.partner'].create({

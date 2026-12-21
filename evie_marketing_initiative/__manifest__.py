@@ -1,6 +1,6 @@
 {
     'name': 'Evie Marketing Initiative',
-    'version': '19.0.1.13.0',
+    'version': '19.0.1.14.0',
     'category': 'Marketing',
     'summary': 'Mirror models for Evie marketing initiatives, channels, capture forms and captures',
     'description': """
@@ -90,7 +90,6 @@ integration configuration; this module provides the Odoo surface only.
         'views/marketing_channel_views.xml',
         'views/marketing_capture_form_views.xml',
         'views/marketing_capture_views.xml',
-        'views/crm_lead_views.xml',
         'views/evie_marketing_type_map_views.xml',
         'views/evie_marketing_menus.xml',
         'data/evie_marketing_type_map.xml',
